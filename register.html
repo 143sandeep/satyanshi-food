@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | Satyanshi Food</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #062d19, #104d2b, #092e1b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 25px 15px;
+  color: #173c25;
+}
+
+header {
+  text-align: center;
+  color: #f8df9b;
+  margin: 10px 0 22px;
+}
+
+header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  letter-spacing: 1px;
+}
+
+header p {
+  color: #f5e8c5;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.register-section {
+  width: 100%;
+  max-width: 460px;
+  background: #fff9e9;
+  padding: 30px 25px;
+  border-radius: 18px;
+  border: 2px solid #d5ad52;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+}
+
+.register-section h2 {
+  font-family: 'Playfair Display', serif;
+  text-align: center;
+  font-size: 25px;
+  color: #104326;
+  margin-bottom: 7px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 12px;
+  color: #88764e;
+  margin-bottom: 23px;
+}
+
+.section-title {
+  color: #9b741f;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 22px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid #e5d6ae;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 13px 0 6px;
+  color: #24462e;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #d8c99f;
+  border-radius: 9px;
+  background: #fffdf7;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 85px;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #b58a26;
+  box-shadow: 0 0 0 3px rgba(181,138,38,0.13);
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 24px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #a77a19, #e8c76b, #b58a26);
+  color: #12351e;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+#statusMessage {
+  padding: 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  background: #f5edda;
+  overflow-wrap: anywhere;
+}
+
+.login-text {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 13px;
+  color: #555;
+}
+
+a {
+  color: #946b13;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+footer {
+  color: #f5dfa0;
+  font-size: 12px;
+  margin-top: 25px;
+  text-align: center;
+}
+
+@media(max-width: 400px) {
+  .register-section {
+    padding: 25px 18px;
+  }
+  header h1 {
+    font-size: 26px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌿 Satyanshi Food</h1>
+  <p>Authentic Godavari Traditional Foods</p>
+</header>
+
+<main class="register-section">
+
+  <h2>Create Account</h2>
+  <p class="subtitle">Join our family and enjoy traditional tastes ❤️</p>
+
+  <div id="statusMessage" role="alert"
+       aria-live="polite" style="display:none;"></div>
+
+  <form id="registerForm" novalidate>
+
+    <div class="section-title">Personal Details</div>
+
+    <label for="fullName">Full Name</label>
+    <input type="text" id="fullName"
+      placeholder="Enter your full name"
+      autocomplete="name" required>
+
+    <label for="mobile">Mobile Number</label>
+    <input type="tel" id="mobile"
+      placeholder="10-digit mobile number"
+      inputmode="numeric" pattern="[0-9]{10}"
+      maxlength="10" required>
+
+    <label for="email">Email Address</label>
+    <input type="email" id="email"
+      placeholder="Enter your email"
+      autocomplete="email" required>
+
+    <div class="section-title">Delivery Address</div>
+
+    <label for="address">House No / Street / Area</label>
+    <textarea id="address"
+      placeholder="Enter complete delivery address"
+      autocomplete="street-address" required></textarea>
+
+    <label for="city">City / Town / Village</label>
+    <input type="text" id="city"
+      placeholder="Enter your city or village"
+      autocomplete="address-level2" required>
+
+    <label for="state">State</label>
+    <select id="state" required>
+      <option value="">Select State</option>
+      <option value="Andhra Pradesh">Andhra Pradesh</option>
+      <option value="Telangana">Telangana</option>
+      <option value="Tamil Nadu">Tamil Nadu</option>
+      <option value="Karnataka">Karnataka</option>
+      <option value="Kerala">Kerala</option>
+      <option value="Maharashtra">Maharashtra</option>
+      <option value="Odisha">Odisha</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <label for="pincode">Pincode</label>
+    <input type="text" id="pincode"
+      placeholder="6-digit pincode"
+      inputmode="numeric" maxlength="6"
+      pattern="[0-9]{6}" required>
+
+    <div class="section-title">Account Security</div>
+
+    <label for="password">Password</label>
+    <input type="password" id="password"
+      placeholder="Minimum 6 characters"
+      minlength="6" autocomplete="new-password" required>
+
+    <label for="confirmPassword">Confirm Password</label>
+    <input type="password" id="confirmPassword"
+      placeholder="Re-enter your password"
+      minlength="6" autocomplete="new-password" required>
+
+    <button type="submit" id="registerBtn">
+      Create My Account
+    </button>
+
+  </form>
+
+  <p class="login-text">
+    Already have an account?
+    <a href="login.html">Login Here</a>
+  </p>
+
+  <a href="index.html" class="back-link">← Back to Home</a>
+
+</main>
+
+<footer>
+  <p>Powered by Sandeep ❤️</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+let isSubmitting = false;
+
+const form = document.getElementById("registerForm");
+const button = document.getElementById("registerBtn");
+const statusEl = document.getElementById("statusMessage");
+
+function showMessage(message, type = "error") {
+  statusEl.textContent = message;
+  statusEl.style.display = "block";
+  statusEl.style.color =
+    type === "success" ? "#176b35" : "#b3261e";
+}
+
+function resetButton() {
+  isSubmitting = false;
+  button.disabled = false;
+  button.textContent = "Create My Account";
+}
+
+form.addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  if (isSubmitting) return;
+
+  if (typeof supabaseClient === "undefined") {
+    showMessage("Supabase connection not found. Check supabase.js");
+    return;
+  }
+
+  const name = document.getElementById("fullName").value.trim();
+  const mobile = document.getElementById("mobile").value.trim();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const address = document.getElementById("address").value.trim();
+  const city = document.getElementById("city").value.trim();
+  const state = document.getElementById("state").value;
+  const pincode = document.getElementById("pincode").value.trim();
+  const password = document.getElementById("password").value;
+  const confirmPassword = document.getElementById("confirmPassword").value;
+
+  if (!name) {
+    showMessage("Please enter your full name.");
+    return;
+  }
+
+  if (!/^[0-9]{10}$/.test(mobile)) {
+    showMessage("Enter a valid 10-digit mobile number.");
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showMessage("Enter a valid email address.");
+    return;
+  }
+
+  if (!address || !city || !state) {
+    showMessage("Please enter your complete delivery address.");
+    return;
+  }
+
+  if (!/^[0-9]{6}$/.test(pincode)) {
+    showMessage("Enter a valid 6-digit pincode.");
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage("Password must contain at least 6 characters.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showMessage("Passwords do not match.");
+    return;
+  }
+
+  isSubmitting = true;
+  button.disabled = true;
+  button.textContent = "Creating Account...";
+  statusEl.style.display = "none";
+
+  try {
+
+    const { data, error } = await supabaseClient.auth.signUp({
+
+      email: email,
+      password: password,
+
+      options: {
+        data: {
+          full_name: name,
+          mobile: mobile,
+          customer_name: name,
+          phone: mobile,
+          address: address,
+          city: city,
+          state: state,
+          pincode: pincode
+        }
+      }
+
+    });
+
+    if (error) throw error;
+
+    if (
+      data?.user &&
+      Array.isArray(data.user.identities) &&
+      data.user.identities.length === 0
+    ) {
+      showMessage("This email is already registered. Please login.");
+      resetButton();
+      return;
+    }
+
+    if (data.session) {
+
+      showMessage(
+        "Registration successful! Redirecting...",
+        "success"
+      );
+
+      setTimeout(function() {
+        window.location.href = "index.html";
+      }, 1000);
+
+    } else {
+
+      showMessage(
+        "Registration successful! Please verify your email, then login.",
+        "success"
+      );
+
+      setTimeout(function() {
+        window.location.href = "login.html";
+      }, 2000);
+
+    }
+
+  } catch (err) {
+
+    showMessage(
+      "Registration failed: " +
+      (err.message || "Please try again.")
+    );
+
+    resetButton();
+
+  }
+
+});
+</script>
+
+</body>
+</html>
+

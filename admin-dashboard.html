@@ -1,0 +1,2722 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satyanshi Food Admin Dashboard</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fff4df;
+      color: #063d24;
+    }
+
+    header {
+      background: #f8df9c;
+      color: #f5d47a;
+      padding: 22px;
+      text-align: center;
+    }
+
+    header p {
+      margin: 8px;
+      color: #fff4df
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      background: white;
+      color: #063d24;
+      border: 2px solid #c9a23f;
+      border-radius: 9px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: #063d24;
+      color: #f5d47a;
+    }
+
+    .tab-content {
+      display: none
+    }
+
+    .tab-content.active {
+      display: block
+    }
+
+    button {
+      padding: 9px 14px;
+      background: #063d24;
+      color: #f5d47a;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 12px;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    .logout {
+      margin: 8px
+    }
+
+    .product-btn {
+      background: linear-gradient(135deg, #b58a26, #f3d77c);
+      color: #123b1b;
+      font-weight: bold;
+      margin: 8px;
+    }
+
+    .panel,
+    .orders {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px #0001;
+    }
+
+    .panel h2,
+    .orders h2 {
+      margin-bottom: 15px
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h2,
+    .panel-head h3 {
+      margin: 0
+    }
+
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .date-field {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .date-field label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #063d24;
+    }
+
+    .date-field input,
+    .date-field select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #c9a23f;
+      border-radius: 7px;
+      font-family: Georgia, serif;
+      background: #fffdf8;
+      color: #063d24;
+    }
+
+    .date-info {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #12613a;
+      font-weight: bold;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .week-box {
+      background: #fff8e9;
+      border: 1px solid #ead9ae;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .week-box h3 {
+      font-size: 14px;
+      margin-bottom: 8px
+    }
+
+    .week-box strong {
+      font-size: 21px;
+      color: #12613a
+    }
+
+    .week-box p {
+      font-size: 13px;
+      margin-top: 6px
+    }
+
+    .target-amount {
+      font-size: 27px;
+      font-weight: bold;
+      color: #12613a;
+      margin: 8px 0;
+    }
+
+    .progress {
+      height: 15px;
+      background: #eee;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: #16834a;
+      transition: width .3s;
+    }
+
+    .status {
+      font-weight: bold;
+      margin-top: 8px
+    }
+
+    .green {
+      color: #16834a
+    }
+
+    .red {
+      color: #c0392b
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 18px 10px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 3px 12px #0001;
+      cursor: pointer;
+      border: 2px solid transparent;
+      font-family: Georgia, serif;
+    }
+
+    .card h3 {
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #063d24
+    }
+
+    .card strong {
+      font-size: 24px;
+      color: #12613a
+    }
+
+    .card.active {
+      border-color: #c9a23f;
+      background: #fff8e9;
+    }
+
+    .filter-title {
+      margin-top: 8px;
+      color: #12613a;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 950px;
+      margin-top: 15px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #063d24;
+      color: #f5d47a
+    }
+
+    select {
+      padding: 8px;
+      border: 1px solid #c9a23f;
+      border-radius: 6px;
+      background: white;
+      color: #063d24;
+    }
+
+    .accept-btn {
+      background: #16834a;
+      color: white;
+      margin: 2px
+    }
+
+    .reject-btn {
+      background: #c0392b;
+      color: white;
+      margin: 2px
+    }
+
+    .ship-btn {
+      background: #8a5a00;
+      color: #fff8e9;
+      margin: 2px
+    }
+
+    .view-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #d4edda;
+      color: #12613a;
+      font-weight: bold;
+    }
+
+    .unpaid-select {
+      background: #fff0d0;
+      color: #8a5a00;
+      font-weight: bold;
+    }
+
+    #message {
+      padding: 12px 0
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #fff8e9;
+      border: 3px solid #c9a23f;
+      border-radius: 16px;
+      padding: 25px 20px;
+      text-align: center;
+      box-shadow: 0 8px 30px #0005;
+    }
+
+    .modal-icon {
+      font-size: 38px;
+      margin-bottom: 12px
+    }
+
+    .modal-box h2 {
+      color: #063d24;
+      margin-bottom: 12px;
+      font-size: 21px
+    }
+
+    .modal-box p {
+      color: #4b4b4b;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 22px
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px
+    }
+
+    .modal-buttons button {
+      min-width: 95px;
+      padding: 11px 20px;
+      font-size: 15px;
+      font-weight: bold
+    }
+
+    .yes-btn {
+      background: #16834a;
+      color: white
+    }
+
+    .no-btn {
+      background: #c0392b;
+      color: white
+    }
+
+    @media(max-width:850px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .report-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    @media(max-width:500px) {
+      .container {
+        padding: 12px
+      }
+
+      .panel,
+      .orders {
+        padding: 13px
+      }
+
+      .week-grid,
+      .report-grid {
+        grid-template-columns: 1fr
+      }
+
+      .cards {
+        gap: 9px
+      }
+
+      .card {
+        padding: 17px 7px
+      }
+
+      .card h3 {
+        font-size: 12px
+      }
+
+      .card strong {
+        font-size: 22px
+      }
+    }
+  </style>
+</head>
+
+<body style="display:none" id="adminBody">
+
+  <header>
+    <h1>👑 Satyanshi Food</h1>
+    <p id="adminHeaderInfo">Admin Dashboard</p>
+
+    <button type="button" class="product-btn" onclick="openAdminProfileModal()">✏️ Edit Admin Profile</button>
+    <button type="button" class="logout" onclick="logout()">Logout</button>
+
+    <button type="button" class="product-btn" onclick="window.location.href='product-master.html'">
+      📦 Product Master
+    </button>
+    <button type="button" class="product-btn" onclick="window.location.href='offers.html'">
+      🎁 Create Offers
+    </button>
+  </header>
+
+  <div class="container">
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('dashboardTab',this)">📊 Dashboard &
+        Reports</button>
+      <button type="button" class="tab-btn" onclick="switchTab('expensesTab',this)">🛡️ Admin Expenses</button>
+      <button type="button" class="tab-btn" onclick="switchTab('customersTab',this)">🧑‍💼 Customers (1 Month)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('teamTab',this)">👥 Admin / Superior Users</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD & REPORTS -->
+    <div id="dashboardTab" class="tab-content active">
+
+      <div class="panel">
+        <h2>📆 Dashboard Date Range</h2>
+        <div class="date-bar">
+          <div class="date-field">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate">
+          </div>
+          <div class="date-field">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate">
+          </div>
+          <button type="button" onclick="applyDateRange()">Apply</button>
+          <button type="button" class="product-btn" style="margin:0" onclick="setQuickRange(7)">Last 7 Days</button>
+          <button type="button" class="product-btn" style="margin:0" onclick="setQuickRange(30)">Last 30 Days</button>
+          <button type="button" class="logout" style="margin:0" onclick="loadAllOrdersRange()">All Dates</button>
+        </div>
+        <div class="date-info" id="dateRangeInfo"></div>
+      </div>
+
+      <div class="panel">
+        <h2>📊 Sales Summary</h2>
+        <div class="week-grid">
+          <div class="week-box">
+            <h3>Today's Sales</h3>
+            <strong id="todaySales">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>This Month Sales</h3>
+            <strong id="monthSales">₹0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🎯 Weekly Sales Target</h2>
+        <p>This Week Target</p>
+        <div class="target-amount" id="weeklyTarget">₹3,000</div>
+        <p>Current Week Sales</p>
+        <div class="target-amount" id="weeklySales">₹0</div>
+        <div class="progress">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p id="progressText">0% Completed</p>
+        <p class="status" id="targetStatus">Target Not Reached</p>
+        <p id="nextTarget" style="margin-top:10px"></p>
+      </div>
+
+      <div class="panel">
+        <h2>📅 Last 4 Weeks Report</h2>
+        <div class="week-grid" id="fourWeeks"></div>
+      </div>
+
+      <div class="cards">
+        <button class="card active" onclick="showOrders('All',this)">
+          <h3>Total Orders</h3><strong id="totalOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Pending',this)">
+          <h3>Pending</h3><strong id="pendingOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Accepted',this)">
+          <h3>Accepted</h3><strong id="acceptedOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Ready to Ship',this)">
+          <h3>Ready to Ship</h3><strong id="readyOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Shipped',this)">
+          <h3>Shipped</h3><strong id="shippedOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Out for Delivery',this)">
+          <h3>Out for Delivery</h3><strong id="outOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Delivered',this)">
+          <h3>Delivered</h3><strong id="deliveredOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Rejected',this)">
+          <h3>Rejected</h3><strong id="rejectedOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Monthly',this)">
+          <h3>Monthly Orders</h3><strong id="monthlyOrders">0</strong>
+        </button>
+        <button class="card" onclick="showOrders('Yearly',this)">
+          <h3>Yearly Orders</h3><strong id="yearlyOrders">0</strong>
+        </button>
+      </div>
+
+      <div class="panel" id="dateReportPanel">
+        <div class="panel-head">
+          <h2>🧾 Date-Range Orders Report</h2>
+          <button type="button" class="product-btn" style="margin:0" onclick="exportDateReportCSV()">⬇ Export
+            CSV</button>
+        </div>
+
+        <div class="report-grid">
+          <div class="week-box">
+            <h3>Done (Delivered)</h3>
+            <strong id="rptDoneCount">0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Pending Orders</h3>
+            <strong id="rptPendingCount">0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Total Price</h3>
+            <strong id="rptTotalPrice">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Discount Amount</h3>
+            <strong id="rptDiscountAmount">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Net Pay (Paid Only)</h3>
+            <strong id="rptNetPay">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Receivable (Unpaid)</h3>
+            <strong id="rptReceivable">₹0</strong>
+          </div>
+        </div>
+
+        <div class="week-box">
+          <h3>Items Sold (Selected Dates)</h3>
+          <p id="rptItemNames" style="font-size:14px;color:#063d24">-</p>
+        </div>
+      </div>
+
+      <div class="panel" id="yearReportPanel">
+        <div class="panel-head">
+          <h2>🗓️ Yearly Report (Jan – Dec)</h2>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div class="date-field" style="min-width:130px;flex:0">
+              <select id="reportYear" onchange="renderYearReport()"></select>
+            </div>
+            <button type="button" class="product-btn" style="margin:0" onclick="exportYearReportCSV()">⬇ Export Year
+              CSV</button>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <div class="week-box">
+            <h3>Year Total Orders</h3>
+            <strong id="yrOrdersCount">0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Year Done / Pending</h3>
+            <strong id="yrDonePending">0 / 0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Year Total Price</h3>
+            <strong id="yrTotalPrice">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Year Discount</h3>
+            <strong id="yrDiscount">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Year Net Pay (Paid Only)</h3>
+            <strong id="yrNetPay">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Year Receivable (Unpaid)</h3>
+            <strong id="yrReceivable">₹0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Orders</th>
+                <th>Done</th>
+                <th>Pending</th>
+                <th>Total Price</th>
+                <th>Discount</th>
+                <th>Net Pay (Paid)</th>
+                <th>Receivable</th>
+                <th>Items</th>
+              </tr>
+            </thead>
+            <tbody id="yearMonthRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DASHBOARD PASSWORD RESET CARD -->
+      <div class="panel" id="dashboardPasswordPanel">
+        <div class="panel-head">
+          <h2>🔑 Admin / Superior Password Reset</h2>
+        </div>
+        <form class="date-bar" onsubmit="submitDashboardPasswordReset(event)">
+          <div class="date-field">
+            <label for="dashResetUserSelect">Admin / Superior User</label>
+            <select id="dashResetUserSelect" required>
+              <option value="">Loading users...</option>
+            </select>
+          </div>
+          <div class="date-field" style="max-width:220px">
+            <label for="dashResetPassword">New Password (min 6 chars)</label>
+            <input type="password" id="dashResetPassword" minlength="6" placeholder="Enter new password" required>
+          </div>
+          <button type="submit" class="product-btn" style="margin:0">Update Password</button>
+        </form>
+        <div class="date-info" id="dashPasswordStatus"></div>
+      </div>
+
+      <div class="orders">
+        <h2>⭐ Customer Reviews</h2>
+        <div id="reviewMessage">Loading reviews...</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Rating</th>
+                <th>Review</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reviewList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="orders">
+        <h2>🛒 Customer Orders</h2>
+        <div class="filter-title" id="filterTitle">Showing All Orders</div>
+        <div id="message">Loading orders...</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Mobile</th>
+                <th>Products</th>
+                <th>Total</th>
+                <th>Order Action</th>
+                <th>Payment</th>
+              </tr>
+            </thead>
+            <tbody id="orderList"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: ADMIN EXPENSES -->
+    <div id="expensesTab" class="tab-content">
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🛡️ Admin Payment / Expense Entry & Report</h2>
+          <button type="button" class="product-btn" style="margin:0" onclick="exportAdminExpenseCSV()">⬇ Export Admin
+            CSV</button>
+        </div>
+
+        <form class="date-bar" onsubmit="saveAdminExpense(event)">
+          <input type="hidden" id="adminUserId" value="">
+          <div class="date-field">
+            <label for="adminUserSelect">Admin / Superior User</label>
+            <select id="adminUserSelect" required>
+              <option value="">Loading admin/superior users...</option>
+            </select>
+          </div>
+          <div class="date-field" style="max-width:150px">
+            <label for="adminExpenseAmount">Amount (₹)</label>
+            <input type="number" id="adminExpenseAmount" step="0.01" min="0.01" placeholder="0.00" required>
+          </div>
+          <div class="date-field" style="max-width:160px">
+            <label for="adminExpenseDate">Date</label>
+            <input type="date" id="adminExpenseDate" required>
+          </div>
+          <div class="date-field" style="max-width:140px">
+            <label for="adminExpenseStatus">Status</label>
+            <select id="adminExpenseStatus">
+              <option value="Paid">Paid</option>
+              <option value="Unpaid">Unpaid</option>
+            </select>
+          </div>
+          <div class="date-field">
+            <label for="adminExpenseNote">Purpose / Note</label>
+            <input type="text" id="adminExpenseNote" placeholder="e.g. Packaging, transport, advance">
+          </div>
+          <button type="submit" class="accept-btn">Submit</button>
+        </form>
+
+        <div class="date-bar" style="margin-top:12px">
+          <div class="date-field" style="max-width:210px">
+            <label for="adminReportScope">Report Filter</label>
+            <select id="adminReportScope" onchange="renderAdminExpenseReport()">
+              <option value="selected">Selected User (Range)</option>
+              <option value="selected_all">Selected User (All Dates)</option>
+              <option value="all_admins">All Admin/Superior (Range)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="report-grid" style="margin-top:14px">
+          <div class="week-box">
+            <h3>Entries</h3>
+            <strong id="admExpCount">0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Total Entered</h3>
+            <strong id="admExpTotal">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Net Pay (Paid Only)</h3>
+            <strong id="admExpPaid">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>Receivable / Due (Unpaid)</h3>
+            <strong id="admExpUnpaid">₹0</strong>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Admin / Superior Name</th>
+                <th>Note</th>
+                <th>Status</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminExpenseRows"></tbody>
+          </table>
+        </div>
+
+        <div class="panel" style="margin-top:18px;background:#fffdf8">
+          <div class="panel-head">
+            <h3>📊 Admin-wise Total Report (Selected Date Range)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Admin / Superior Name</th>
+                  <th>Entries</th>
+                  <th>Paid Amount</th>
+                  <th>Unpaid Amount</th>
+                  <th>Total Sum</th>
+                </tr>
+              </thead>
+              <tbody id="adminWiseSummaryRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 3: CUSTOMERS (1 MONTH + ADD + FRONTEND DELETE) -->
+    <div id="customersTab" class="tab-content">
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🧑‍💼 Customer Data (1-Month Window)</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <select id="customerWindowSelect" onchange="loadCustomers()">
+              <option value="1m" selected>Last 1 Month</option>
+              <option value="this_month">This Calendar Month</option>
+              <option value="all">All Customers</option>
+            </select>
+            <button type="button" onclick="loadCustomers()">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="date-info" id="customerRangeInfo">Showing customers from last 1 month</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Role</th>
+                <th>Created</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="customerRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>➕ Update / Link Existing Customer Profile</h2>
+        <form class="date-bar" onsubmit="addCustomerData(event)">
+          <div class="date-field">
+            <label for="custName">Customer Name</label>
+            <input type="text" id="custName" placeholder="Full Name" required>
+          </div>
+          <div class="date-field">
+            <label for="custEmail">Email (must exist in Auth)</label>
+            <input type="email" id="custEmail" placeholder="customer@example.com" required>
+          </div>
+          <div class="date-field" style="max-width:170px">
+            <label for="custMobile">Mobile</label>
+            <input type="text" id="custMobile" placeholder="9876543210">
+          </div>
+          <button type="submit" class="accept-btn">Update Customer</button>
+        </form>
+        <div class="date-info" id="customerStatusMsg"></div>
+      </div>
+
+    </div>
+
+    <!-- TAB 4: ADMIN / SUPERIOR USERS ONLY -->
+    <div id="teamTab" class="tab-content">
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>👥 Admin & Superior Users Only (Customers Hidden)</h2>
+          <button type="button" onclick="loadTeamUsers()">↻ Refresh List</button>
+        </div>
+
+        <form class="date-bar" onsubmit="createTeamUser(event)">
+          <div class="date-field">
+            <label for="newUserName">Full Name</label>
+            <input type="text" id="newUserName" placeholder="e.g. Ravi Kumar" required>
+          </div>
+          <div class="date-field">
+            <label for="newUserEmail">Email</label>
+            <input type="email" id="newUserEmail" placeholder="user@satyanshifood.com" required>
+          </div>
+          <div class="date-field" style="max-width:170px">
+            <label for="newUserMobile">Mobile</label>
+            <input type="text" id="newUserMobile" placeholder="9876543210">
+          </div>
+          <div class="date-field" style="max-width:140px">
+            <label for="newUserRole">Role</label>
+            <select id="newUserRole">
+              <option value="admin">Admin</option>
+              <option value="superior">Superior</option>
+              <option value="customer">Customer</option>
+            </select>
+          </div>
+          <div class="date-field" style="max-width:180px">
+            <label for="newUserPassword">Password (optional if Auth user exists)</label>
+            <input type="password" id="newUserPassword" minlength="6" placeholder="Leave blank if exists">
+          </div>
+          <button type="submit" class="accept-btn">Grant Access</button>
+        </form>
+
+        <div class="date-info" id="teamStatusMsg">Showing only Admin & Superior accounts.</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Role</th>
+                <th>Dashboard Access</th>
+                <th>Change Role</th>
+                <th>Password</th>
+              </tr>
+            </thead>
+            <tbody id="teamUsersRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- EDIT LOGGED-IN ADMIN PROFILE MODAL -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal-box">
+      <div class="modal-icon">✏️</div>
+      <h2>Edit Admin Profile</h2>
+      <form onsubmit="saveAdminProfile(event)">
+        <div class="date-field" style="text-align:left;margin-bottom:12px">
+          <label for="editAdminName">Name</label>
+          <input type="text" id="editAdminName" required>
+        </div>
+        <div class="date-field" style="text-align:left;margin-bottom:18px">
+          <label for="editAdminMobile">Mobile No</label>
+          <input type="text" id="editAdminMobile" placeholder="9876543210" required>
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" class="yes-btn">Save</button>
+          <button type="button" class="no-btn" onclick="closeAdminProfileModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RESET STAFF PASSWORD MODAL -->
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal-box">
+      <div class="modal-icon">🔑</div>
+      <h2>Reset Staff Password</h2>
+      <form onsubmit="submitPasswordReset(event)">
+        <input type="hidden" id="resetUserId">
+        <div class="date-field" style="text-align:left;margin-bottom:12px">
+          <label for="resetUserEmail">User Email</label>
+          <input type="text" id="resetUserEmail" readonly>
+        </div>
+        <div class="date-field" style="text-align:left;margin-bottom:18px">
+          <label for="resetNewPassword">New Password (min 6 chars)</label>
+          <input type="password" id="resetNewPassword" minlength="6" required>
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" class="yes-btn">Update</button>
+          <button type="button" class="no-btn" onclick="closePasswordModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-box">
+      <div class="modal-icon">👑</div>
+      <h2>Confirm Action</h2>
+      <p id="confirmMessage">Are you sure?</p>
+      <div class="modal-buttons">
+        <button class="yes-btn" id="confirmYes">Yes</button>
+        <button class="no-btn" id="confirmNo">No</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
+  <script>
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const ALLOWED_ROLES = ["admin", "superior", "customer"];
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btn) btn.classList.add("active");
+    }
+
+    function showConfirm(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById("confirmModal");
+        const text = document.getElementById("confirmMessage");
+        const yes = document.getElementById("confirmYes");
+        const no = document.getElementById("confirmNo");
+
+        text.textContent = message;
+        modal.style.display = "flex";
+
+        function finish(answer) {
+          modal.style.display = "none";
+          yes.removeEventListener("click", yesHandler);
+          no.removeEventListener("click", noHandler);
+          resolve(answer);
+        }
+        function yesHandler() { finish(true) }
+        function noHandler() { finish(false) }
+
+        yes.addEventListener("click", yesHandler);
+        no.addEventListener("click", noHandler);
+      });
+    }
+
+    let currentAdminEmail = "";
+    let currentAdminProfile = null;
+
+    function refreshAdminHeader() {
+      const name = currentAdminProfile?.full_name || currentAdminEmail;
+      const roleLabel = String(currentAdminProfile?.account_type || "admin").toUpperCase();
+      const mobile = currentAdminProfile?.mobile ? ` • ${currentAdminProfile.mobile}` : "";
+      document.getElementById("adminHeaderInfo").innerText = `${roleLabel} Dashboard • ${name}${mobile}`;
+    }
+
+    function openAdminProfileModal() {
+      document.getElementById("editAdminName").value = currentAdminProfile?.full_name || "";
+      document.getElementById("editAdminMobile").value = currentAdminProfile?.mobile || "";
+      document.getElementById("profileModal").style.display = "flex";
+    }
+
+    function closeAdminProfileModal() {
+      document.getElementById("profileModal").style.display = "none";
+    }
+
+    function openPasswordModal(user) {
+      document.getElementById("resetUserId").value = user.id || "";
+      document.getElementById("resetUserEmail").value = user.email || "";
+      document.getElementById("resetNewPassword").value = "";
+      document.getElementById("passwordModal").style.display = "flex";
+    }
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").style.display = "none";
+    }
+
+    async function invokePasswordUpdate(user_id, email, new_password) {
+      return await supabaseClient.functions.invoke("update-staff-password", {
+        body: { user_id, email, new_password }
+      });
+    }
+
+    async function submitPasswordReset(event) {
+      event.preventDefault();
+      const user_id = document.getElementById("resetUserId").value.trim();
+      const email = document.getElementById("resetUserEmail").value.trim().toLowerCase();
+      const new_password = document.getElementById("resetNewPassword").value;
+
+      const { data, error } = await invokePasswordUpdate(user_id, email, new_password);
+
+      if (error || data?.error) {
+        alert("Password update failed: " + (data?.error || error?.message || "Edge Function unavailable"));
+        return;
+      }
+
+      closePasswordModal();
+      document.getElementById("teamStatusMsg").innerText = `Updated password for ${email}.`;
+      document.getElementById("dashPasswordStatus").innerText = `Password updated for ${email}.`;
+      alert("Password updated successfully.");
+    }
+
+    async function submitDashboardPasswordReset(event) {
+      event.preventDefault();
+      const raw = document.getElementById("dashResetUserSelect").value;
+      const new_password = document.getElementById("dashResetPassword").value;
+      const statusEl = document.getElementById("dashPasswordStatus");
+
+      if (!raw) {
+        alert("Please select an Admin or Superior user.");
+        return;
+      }
+
+      const { id: user_id, email } = JSON.parse(raw);
+      const { data, error } = await invokePasswordUpdate(user_id, email, new_password);
+
+      if (error || data?.error) {
+        const msg = data?.error || error?.message || "Edge Function unavailable";
+        statusEl.innerText = "Failed: " + msg;
+        alert("Password update failed: " + msg);
+        return;
+      }
+
+      document.getElementById("dashResetPassword").value = "";
+      statusEl.innerText = `Password updated for ${email}.`;
+      document.getElementById("teamStatusMsg").innerText = `Updated password for ${email}.`;
+      alert("Password updated successfully!");
+    }
+
+    async function saveAdminProfile(event) {
+      event.preventDefault();
+      const fullName = document.getElementById("editAdminName").value.trim();
+      const mobile = document.getElementById("editAdminMobile").value.trim();
+
+      const { error } = await supabaseClient
+        .from("customer_profiles")
+        .update({ full_name: fullName, mobile })
+        .ilike("email", currentAdminEmail);
+
+      if (error) {
+        alert("Profile update failed: " + error.message);
+        return;
+      }
+
+      currentAdminProfile = { ...(currentAdminProfile || {}), full_name: fullName, mobile };
+      refreshAdminHeader();
+      closeAdminProfileModal();
+      await loadTeamUsers();
+      alert("Admin profile updated.");
+    }
+
+    async function checkAdminAccess() {
+      if (typeof supabaseClient === "undefined") {
+        alert("Supabase connection not found");
+        window.location.href = "login.html";
+        return false;
+      }
+
+      const { data, error } = await supabaseClient.auth.getSession();
+      if (error || !data.session) {
+        window.location.href = "login.html";
+        return false;
+      }
+
+      currentAdminEmail = (data.session.user.email || "").toLowerCase();
+
+      const { data: profile, error: profileError } = await supabaseClient
+        .from("customer_profiles")
+        .select("email, full_name, mobile, account_type")
+        .ilike("email", currentAdminEmail)
+        .maybeSingle();
+
+      const myRole = String(profile?.account_type || "").toLowerCase();
+      if (profileError || !["admin", "superior"].includes(myRole)) {
+        document.getElementById("adminBody").style.display = "none";
+        alert("Admin access denied. Only admin or superior users can view this dashboard.");
+        window.location.href = "index.html";
+        return false;
+      }
+
+      currentAdminProfile = profile;
+      refreshAdminHeader();
+      document.getElementById("adminBody").style.display = "block";
+      return true;
+    }
+
+    async function logout() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "login.html";
+    }
+
+    let allOrders = [];
+    let yearOrders = [];
+    let adminStaffUsers = [];
+    let customerRows = [];
+    let hiddenCustomerEmails = new Set(JSON.parse(localStorage.getItem("satyanshiHiddenCustomers") || "[]"));
+    let adminExpenses = [];
+    let lastAdminExpenseRows = [];
+    let currentFilter = "All";
+    let showAllDates = false;
+
+    const DEFAULT_RANGE_DAYS = 7;
+    const START_TARGET = 3000;
+    const NEXT_TARGET = 4000;
+    const START_KEY = "satyanshiWeeklyStart";
+
+    const NEXT_STAGE_MAP = {
+      "Accepted": { label: "Ready to Ship", nextStatus: "Ready to Ship" },
+      "Ready to Ship": { label: "Ship", nextStatus: "Shipped" },
+      "Shipped": { label: "Out for Delivery", nextStatus: "Out for Delivery" },
+      "Out for Delivery": { label: "Mark Delivered", nextStatus: "Delivered" }
+    };
+
+    function toInputDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function initDefaultDates() {
+      const today = new Date();
+      const from = new Date();
+      from.setDate(today.getDate() - DEFAULT_RANGE_DAYS);
+      document.getElementById("fromDate").value = toInputDate(from);
+      document.getElementById("toDate").value = toInputDate(today);
+      document.getElementById("adminExpenseDate").value = toInputDate(today);
+    }
+
+    function getUserIdKey(user) {
+      return String(user.id || user.user_id || user.email || "").trim().toLowerCase();
+    }
+
+    function syncHiddenAdminUserId() {
+      const select = document.getElementById("adminUserSelect");
+      const hidden = document.getElementById("adminUserId");
+      hidden.value = select.value || "";
+      renderAdminExpenseReport();
+    }
+
+    function saveHiddenCustomers() {
+      localStorage.setItem("satyanshiHiddenCustomers", JSON.stringify(Array.from(hiddenCustomerEmails)));
+    }
+
+    async function updateExistingProfileByEmail(email, updatePayload) {
+      const normEmail = String(email || "").trim().toLowerCase();
+      const { data, error } = await supabaseClient
+        .from("customer_profiles")
+        .update(updatePayload)
+        .ilike("email", normEmail)
+        .select("email");
+
+      if (error) return { updated: false, error };
+      if (!data || data.length === 0) return { updated: false, error: null };
+      return { updated: true, error: null };
+    }
+
+    async function loadCustomers() {
+      const mode = document.getElementById("customerWindowSelect").value;
+      const info = document.getElementById("customerRangeInfo");
+      const tbody = document.getElementById("customerRows");
+      tbody.innerHTML = '<tr><td colspan="6">Loading customers...</td></tr>';
+
+      const { data, error } = await supabaseClient
+        .from("customer_profiles")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="6">Failed: ${error.message}</td></tr>`;
+        return;
+      }
+
+      const now = new Date();
+      const oneMonthAgo = new Date();
+      oneMonthAgo.setMonth(now.getMonth() - 1);
+
+      const filtered = (data || []).filter(u => {
+        const email = (u.email || "").toLowerCase();
+        if (hiddenCustomerEmails.has(email)) return false;
+        if (mode === "all") return true;
+        if (!u.created_at) return true;
+        const d = new Date(u.created_at);
+        if (Number.isNaN(d.getTime())) return true;
+        if (mode === "this_month") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        return d >= oneMonthAgo;
+      });
+
+      info.innerText = mode === "all"
+        ? `Showing all customers (${filtered.length})`
+        : mode === "this_month"
+          ? `Showing this month's customers (${filtered.length})`
+          : `Showing customers from last 1 month (${filtered.length})`;
+
+      customerRows = filtered;
+      tbody.innerHTML = "";
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">No customers in this 1-month window.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(u => {
+        const tr = document.createElement("tr");
+        [
+          u.full_name || "-",
+          u.email || "-",
+          u.mobile || u.phone || "-",
+          (u.account_type || "customer").toUpperCase(),
+          u.created_at ? new Date(u.created_at).toLocaleDateString("en-IN") : "-"
+        ].forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+
+        const actTd = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete User";
+        delBtn.className = "reject-btn";
+        delBtn.onclick = () => deleteCustomerFrontend(u);
+        actTd.appendChild(delBtn);
+        tr.appendChild(actTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function deleteCustomerFrontend(user) {
+      const email = (user.email || "").toLowerCase();
+      if (email === currentAdminEmail) {
+        alert("You cannot delete your own logged-in account.");
+        return;
+      }
+
+      const confirmed = await showConfirm(`Delete ${email} from customer list?`);
+      if (!confirmed) return;
+
+      const { error } = await supabaseClient
+        .from("customer_profiles")
+        .delete()
+        .ilike("email", email);
+
+      if (error) {
+        hiddenCustomerEmails.add(email);
+        saveHiddenCustomers();
+        document.getElementById("customerStatusMsg").innerText =
+          `Removed ${email} from frontend view (DB delete restricted: ${error.message}).`;
+      } else {
+        hiddenCustomerEmails.delete(email);
+        saveHiddenCustomers();
+        document.getElementById("customerStatusMsg").innerText = `Deleted ${email} from customer list.`;
+      }
+
+      await loadCustomers();
+      await loadTeamUsers();
+    }
+
+    async function addCustomerData(event) {
+      event.preventDefault();
+      const fullName = document.getElementById("custName").value.trim();
+      const email = document.getElementById("custEmail").value.trim().toLowerCase();
+      const mobile = document.getElementById("custMobile").value.trim();
+
+      const payload = { full_name: fullName, account_type: "customer" };
+      if (mobile) payload.mobile = mobile;
+
+      const { updated, error } = await updateExistingProfileByEmail(email, payload);
+
+      if (error) {
+        alert("Failed to update customer: " + error.message);
+        return;
+      }
+      if (!updated) {
+        alert("No Auth profile found for this email. The customer must sign up / exist in Auth first.");
+        return;
+      }
+
+      hiddenCustomerEmails.delete(email);
+      saveHiddenCustomers();
+      document.getElementById("custName").value = "";
+      document.getElementById("custEmail").value = "";
+      document.getElementById("custMobile").value = "";
+      document.getElementById("customerStatusMsg").innerText = `Updated customer ${email}.`;
+      await loadCustomers();
+      await loadTeamUsers();
+    }
+
+    async function loadTeamUsers() {
+      const { data, error } = await supabaseClient
+        .from("customer_profiles")
+        .select("*")
+        .in("account_type", ["admin", "superior", "staff", "Admin", "Superior", "Staff"])
+        .order("email", { ascending: true });
+
+      if (error) {
+        document.getElementById("teamStatusMsg").innerText = "Failed to load users: " + error.message;
+        return;
+      }
+
+      adminStaffUsers = (data || []).filter(u => {
+        const r = String(u.account_type || "").toLowerCase();
+        return r === "admin" || r === "superior" || r === "staff";
+      });
+
+      const select = document.getElementById("adminUserSelect");
+      const hidden = document.getElementById("adminUserId");
+      const prevId = hidden.value || select.value;
+
+      select.innerHTML = '<option value="">-- Select Admin / Superior --</option>';
+      adminStaffUsers.forEach(user => {
+        const uid = getUserIdKey(user);
+        if (!uid) return;
+        const role = (user.account_type || "").toUpperCase();
+        const displayName = (user.full_name || user.name || "Admin").trim();
+        const opt = document.createElement("option");
+        opt.value = uid;
+        opt.textContent = `${displayName} [${role}]`;
+        select.appendChild(opt);
+      });
+
+      if (prevId && adminStaffUsers.some(u => getUserIdKey(u) === prevId)) {
+        select.value = prevId;
+        hidden.value = prevId;
+      } else {
+        hidden.value = "";
+      }
+      select.onchange = syncHiddenAdminUserId;
+
+      const dashSelect = document.getElementById("dashResetUserSelect");
+      if (dashSelect) {
+        const prevDash = dashSelect.value;
+        dashSelect.innerHTML = '<option value="">-- Select Admin / Superior --</option>';
+        adminStaffUsers.forEach(user => {
+          const role = (user.account_type || "").toUpperCase();
+          const displayName = (user.full_name || user.name || "Admin").trim();
+          const opt = document.createElement("option");
+          opt.value = JSON.stringify({ id: user.id || "", email: (user.email || "").toLowerCase() });
+          opt.textContent = `${displayName} (${user.email || "-"}) [${role}]`;
+          dashSelect.appendChild(opt);
+        });
+        if (prevDash && Array.from(dashSelect.options).some(o => o.value === prevDash)) {
+          dashSelect.value = prevDash;
+        }
+      }
+
+      const tbody = document.getElementById("teamUsersRows");
+      tbody.innerHTML = "";
+
+      if (adminStaffUsers.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">No Admin or Superior users found.</td></tr>';
+        return;
+      }
+
+      adminStaffUsers.forEach(user => {
+        const role = (user.account_type || "superior").toLowerCase();
+        const hasAccess = ["admin", "superior"].includes(role);
+        const tr = document.createElement("tr");
+
+        [
+          user.full_name || user.name || "-",
+          user.email || "-",
+          user.mobile || "-",
+          role.toUpperCase(),
+          hasAccess ? "Dashboard Granted" : "Hidden (No Dashboard)"
+        ].forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+
+        const actionTd = document.createElement("td");
+        const roleSelect = document.createElement("select");
+        ALLOWED_ROLES.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r;
+          opt.textContent = r;
+          roleSelect.appendChild(opt);
+        });
+        roleSelect.value = ALLOWED_ROLES.includes(role) ? role : "superior";
+        roleSelect.addEventListener("change", () => updateUserRole(user.email, roleSelect.value));
+        actionTd.appendChild(roleSelect);
+        tr.appendChild(actionTd);
+
+        const pwdTd = document.createElement("td");
+        const pwdBtn = document.createElement("button");
+        pwdBtn.textContent = "Reset Password";
+        pwdBtn.className = "product-btn";
+        pwdBtn.style.margin = "0";
+        pwdBtn.onclick = () => openPasswordModal(user);
+        pwdTd.appendChild(pwdBtn);
+        tr.appendChild(pwdTd);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function updateUserRole(email, newRole) {
+      const normEmail = (email || "").trim().toLowerCase();
+      if (!normEmail) return;
+
+      const myRole = String(currentAdminProfile?.account_type || "").toLowerCase();
+      if (normEmail === currentAdminEmail && !["admin", "superior"].includes(newRole) && myRole === "admin") {
+        alert("You cannot remove your own admin access.");
+        await loadTeamUsers();
+        return;
+      }
+
+      const confirmed = await showConfirm(`Set ${normEmail} role to "${newRole}"?`);
+      if (!confirmed) {
+        await loadTeamUsers();
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("customer_profiles")
+        .update({ account_type: newRole })
+        .ilike("email", normEmail);
+
+      if (error) {
+        alert("Role update failed: " + error.message);
+        return;
+      }
+
+      document.getElementById("teamStatusMsg").innerText = `Updated ${normEmail} → ${newRole}`;
+      await loadTeamUsers();
+      await loadCustomers();
+      renderAdminExpenseReport();
+    }
+
+    async function createTeamUser(event) {
+      event.preventDefault();
+      const fullName = document.getElementById("newUserName").value.trim();
+      const email = document.getElementById("newUserEmail").value.trim().toLowerCase();
+      const mobile = document.getElementById("newUserMobile").value.trim();
+      const role = document.getElementById("newUserRole").value;
+      const password = document.getElementById("newUserPassword").value;
+
+      if (!email) return;
+
+      if (password) {
+        const supabaseUrl = supabaseClient.supabaseUrl || window.SUPABASE_URL;
+        const supabaseKey = supabaseClient.supabaseKey || window.SUPABASE_ANON_KEY;
+
+        if (!supabaseUrl || !supabaseKey || typeof supabase?.createClient !== "function") {
+          alert("Secondary Auth client unavailable. Check supabase.js.");
+          return;
+        }
+
+        const tempClient = supabase.createClient(supabaseUrl, supabaseKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+
+        const { data, error } = await tempClient.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              mobile,
+              customer_name: fullName,
+              phone: mobile,
+              account_type: role
+            }
+          }
+        });
+
+        if (error) {
+          alert("Auth user creation failed: " + error.message);
+          return;
+        }
+
+        if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          alert("This email is already registered. Leave password blank and click Grant Access.");
+          return;
+        }
+
+        if (data?.user?.id) {
+          const { error: profErr } = await supabaseClient
+            .from("customer_profiles")
+            .upsert({
+              id: data.user.id,
+              email,
+              full_name: fullName || null,
+              mobile: mobile || null,
+              account_type: role
+            }, { onConflict: "id" });
+
+          if (profErr) {
+            console.warn("Profile upsert note:", profErr.message);
+          }
+        }
+
+        document.getElementById("newUserName").value = "";
+        document.getElementById("newUserEmail").value = "";
+        document.getElementById("newUserMobile").value = "";
+        document.getElementById("newUserPassword").value = "";
+        document.getElementById("teamStatusMsg").innerText =
+          `Created ${role} auth account for ${email}. Verify email (if enabled), then login.`;
+        await loadTeamUsers();
+        await loadCustomers();
+        return;
+      }
+
+      const updatePayload = { full_name: fullName || null, account_type: role };
+      if (mobile) updatePayload.mobile = mobile;
+
+      const { updated, error } = await updateExistingProfileByEmail(email, updatePayload);
+
+      if (error) {
+        alert("Permission grant failed: " + error.message);
+        return;
+      }
+      if (!updated) {
+        alert("No Auth profile found for this email. Enter a password to create the Auth account.");
+        return;
+      }
+
+      document.getElementById("newUserName").value = "";
+      document.getElementById("newUserEmail").value = "";
+      document.getElementById("newUserMobile").value = "";
+      document.getElementById("newUserPassword").value = "";
+      document.getElementById("teamStatusMsg").innerText = `Granted ${role} permission to ${email}.`;
+      await loadTeamUsers();
+      await loadCustomers();
+    }
+
+    function setQuickRange(days) {
+      showAllDates = false;
+      const today = new Date();
+      const from = new Date();
+      from.setDate(today.getDate() - days);
+      document.getElementById("fromDate").value = toInputDate(from);
+      document.getElementById("toDate").value = toInputDate(today);
+      loadOrders();
+      loadCustomerReviews();
+      renderAdminExpenseReport();
+    }
+
+    function applyDateRange() {
+      const fromVal = document.getElementById("fromDate").value;
+      const toVal = document.getElementById("toDate").value;
+      if (fromVal && toVal && fromVal > toVal) {
+        alert("From Date cannot be after To Date.");
+        return;
+      }
+      showAllDates = false;
+      loadOrders();
+      loadCustomerReviews();
+      renderAdminExpenseReport();
+    }
+
+    function loadAllOrdersRange() {
+      showAllDates = true;
+      loadOrders();
+      loadCustomerReviews();
+      renderAdminExpenseReport();
+    }
+
+    function localDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getOrderDate(order) {
+      if (!order.created_at) return null;
+      const d = new Date(order.created_at);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function isDateKeyInRange(dayKey) {
+      if (showAllDates) return true;
+      const fromVal = document.getElementById("fromDate").value;
+      const toVal = document.getElementById("toDate").value;
+      if (!dayKey) return false;
+      if (fromVal && dayKey < fromVal) return false;
+      if (toVal && dayKey > toVal) return false;
+      return true;
+    }
+
+    function isOrderInSelectedRange(order) {
+      const date = getOrderDate(order);
+      return isDateKeyInRange(date ? localDateKey(date) : null);
+    }
+
+    function getStatus(order) {
+      return order.order_status || "Pending";
+    }
+
+    function isPaid(order) {
+      return String(order.payment_status || "").toLowerCase() === "paid";
+    }
+
+    function getOrderDiscount(order) {
+      const offerDisc = Number(order.offer_discount || 0);
+      const couponDisc = Number(order.coupon_discount || 0);
+      const explicitDisc = Number(order.discount_amount || 0);
+      if (explicitDisc > 0) return explicitDisc;
+      if (offerDisc + couponDisc > 0) return offerDisc + couponDisc;
+
+      const subtotal = Number(order.subtotal_amount || 0);
+      const total = Number(order.total_amount || 0);
+      return subtotal > total ? subtotal - total : 0;
+    }
+
+    function formatProducts(order) {
+      if (Array.isArray(order.products)) {
+        return order.products.map(p => `${p.name || p.product_name || "Product"} × ${p.quantity || 1}`).join(", ");
+      }
+      if (order.products && typeof order.products === "object") {
+        return JSON.stringify(order.products);
+      }
+      return "No products";
+    }
+
+    function getSales(orders) {
+      return orders.reduce((sum, order) => {
+        if (getStatus(order) === "Rejected") return sum;
+        return sum + Number(order.total_amount || 0);
+      }, 0);
+    }
+
+    function rupees(amount) {
+      return "₹" + Number(amount).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    async function loadAdminExpenses() {
+      const { data, error } = await supabaseClient
+        .from("admin_expenses")
+        .select("*")
+        .order("expense_date", { ascending: false })
+        .order("id", { ascending: false });
+
+      if (error) {
+        adminExpenses = [];
+        renderAdminExpenseReport();
+        return;
+      }
+
+      adminExpenses = data || [];
+      renderAdminExpenseReport();
+    }
+
+    async function saveAdminExpense(event) {
+      event.preventDefault();
+      const adminUserId = document.getElementById("adminUserId").value.trim().toLowerCase()
+        || document.getElementById("adminUserSelect").value.trim().toLowerCase();
+      const amount = Number(document.getElementById("adminExpenseAmount").value);
+      const expenseDate = document.getElementById("adminExpenseDate").value;
+      const paymentStatus = document.getElementById("adminExpenseStatus").value || "Paid";
+      const note = document.getElementById("adminExpenseNote").value.trim();
+
+      if (!adminUserId) return alert("Please select an admin or superior user.");
+      if (!amount || amount <= 0) return alert("Please enter a valid amount.");
+
+      const userObj = adminStaffUsers.find(u => getUserIdKey(u) === adminUserId);
+      const adminName = (userObj?.full_name || userObj?.name || "Admin").trim();
+      const adminEmail = (userObj?.email || "").trim().toLowerCase();
+
+      const { error } = await supabaseClient
+        .from("admin_expenses")
+        .insert([{
+          admin_user_id: adminUserId,
+          admin_email: adminEmail || adminUserId,
+          admin_name: adminName,
+          amount,
+          expense_date: expenseDate,
+          payment_status: paymentStatus,
+          note: note || null,
+          created_by: currentAdminEmail || null
+        }]);
+
+      if (error) {
+        alert("Failed to save entry: " + error.message);
+        return;
+      }
+
+      document.getElementById("adminExpenseAmount").value = "";
+      document.getElementById("adminExpenseNote").value = "";
+      await loadAdminExpenses();
+      alert("Admin payment/expense entry saved.");
+    }
+
+    async function markAdminExpensePaid(row) {
+      if (String(row.payment_status || "").toLowerCase() === "paid") {
+        return;
+      }
+
+      const confirmed = await showConfirm(`Mark ₹${row.amount} entry for "${row.admin_name || "Admin"}" as Paid? (After this it becomes View Only)`);
+      if (!confirmed) return;
+
+      const { error } = await supabaseClient
+        .from("admin_expenses")
+        .update({ payment_status: "Paid" })
+        .eq("id", row.id);
+
+      if (error) {
+        alert("Update failed: " + error.message);
+        return;
+      }
+      row.payment_status = "Paid";
+      renderAdminExpenseReport();
+    }
+
+    async function deleteAdminExpense(row) {
+      const confirmed = await showConfirm(`Delete this wrong entry (₹${row.amount} - ${row.note || "No note"})?`);
+      if (!confirmed) return;
+
+      const { error } = await supabaseClient
+        .from("admin_expenses")
+        .delete()
+        .eq("id", row.id);
+
+      if (error) {
+        alert("Delete failed: " + error.message);
+        return;
+      }
+
+      adminExpenses = adminExpenses.filter(item => item.id !== row.id);
+      renderAdminExpenseReport();
+      alert("Entry deleted successfully.");
+    }
+
+    function renderAdminWiseSummary() {
+      const summaryBody = document.getElementById("adminWiseSummaryRows");
+      if (!summaryBody) return;
+
+      const rangeRows = adminExpenses.filter(row => isDateKeyInRange(row.expense_date));
+      const map = new Map();
+
+      rangeRows.forEach(r => {
+        const matchedUser = adminStaffUsers.find(u =>
+          getUserIdKey(u) === String(r.admin_user_id || "").toLowerCase() ||
+          String(u.email || "").toLowerCase() === String(r.admin_email || "").toLowerCase()
+        );
+        const name = (r.admin_name || matchedUser?.full_name || matchedUser?.name || r.admin_email || "Admin").trim();
+        const key = name.toLowerCase();
+
+        if (!map.has(key)) {
+          map.set(key, { name, count: 0, paid: 0, unpaid: 0, total: 0 });
+        }
+
+        const entry = map.get(key);
+        const amt = Number(r.amount || 0);
+        entry.count++;
+        entry.total += amt;
+        if (String(r.payment_status || "").toLowerCase() === "paid") {
+          entry.paid += amt;
+        } else {
+          entry.unpaid += amt;
+        }
+      });
+
+      summaryBody.innerHTML = "";
+      if (map.size === 0) {
+        summaryBody.innerHTML = '<tr><td colspan="5">No entries in selected date range.</td></tr>';
+        return;
+      }
+
+      Array.from(map.values())
+        .sort((a, b) => b.total - a.total)
+        .forEach(item => {
+          const tr = document.createElement("tr");
+          [
+            item.name,
+            item.count,
+            rupees(item.paid),
+            rupees(item.unpaid),
+            rupees(item.total)
+          ].forEach((val, idx) => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            if (idx === 4) td.style.fontWeight = "bold";
+            tr.appendChild(td);
+          });
+          summaryBody.appendChild(tr);
+        });
+    }
+
+    function renderAdminExpenseReport() {
+      const selectedUserId = document.getElementById("adminUserId").value.trim().toLowerCase()
+        || document.getElementById("adminUserSelect").value.trim().toLowerCase();
+      const scope = document.getElementById("adminReportScope").value;
+      const selectedUser = adminStaffUsers.find(u => getUserIdKey(u) === selectedUserId);
+      const selectedEmail = String(selectedUser?.email || "").toLowerCase();
+
+      const matchesSelectedRow = (row) => {
+        if (!selectedUserId) return true;
+        const rowUid = String(row.admin_user_id || "").toLowerCase();
+        const rowEmail = String(row.admin_email || "").toLowerCase();
+        return rowUid === selectedUserId || (selectedEmail && rowEmail === selectedEmail);
+      };
+
+      const rows = adminExpenses.filter(row => {
+        if (scope === "all_admins") return isDateKeyInRange(row.expense_date);
+        if (scope === "selected_all") return matchesSelectedRow(row);
+        return matchesSelectedRow(row) && isDateKeyInRange(row.expense_date);
+      });
+
+      lastAdminExpenseRows = rows;
+
+      let totalEntered = 0, paidTotal = 0, unpaidTotal = 0;
+      rows.forEach(r => {
+        const amt = Number(r.amount || 0);
+        totalEntered += amt;
+        if (String(r.payment_status || "").toLowerCase() === "paid") paidTotal += amt;
+        else unpaidTotal += amt;
+      });
+
+      document.getElementById("admExpCount").innerText = rows.length;
+      document.getElementById("admExpTotal").innerText = rupees(totalEntered);
+      document.getElementById("admExpPaid").innerText = paidTotal > 0 ? rupees(paidTotal) : "₹0 (No Paid)";
+      document.getElementById("admExpUnpaid").innerText = rupees(unpaidTotal);
+
+      const tbody = document.getElementById("adminExpenseRows");
+      tbody.innerHTML = "";
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">No admin payment/expense entries found.</td></tr>';
+      } else {
+        rows.forEach(row => {
+          const tr = document.createElement("tr");
+          const isRowPaid = String(row.payment_status || "").toLowerCase() === "paid";
+          const matchedUser = adminStaffUsers.find(u =>
+            getUserIdKey(u) === String(row.admin_user_id || "").toLowerCase() ||
+            String(u.email || "").toLowerCase() === String(row.admin_email || "").toLowerCase()
+          );
+          const displayAdminName = row.admin_name || matchedUser?.full_name || matchedUser?.name || "Admin";
+
+          [
+            row.expense_date || "-",
+            displayAdminName,
+            row.note || "-",
+            isRowPaid ? "Paid" : "Unpaid",
+            rupees(row.amount || 0)
+          ].forEach(val => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+
+          const actionTd = document.createElement("td");
+
+          if (isRowPaid) {
+            const badge = document.createElement("span");
+            badge.textContent = "Paid (View Only)";
+            badge.className = "view-badge";
+            badge.style.marginRight = "6px";
+            actionTd.appendChild(badge);
+          } else {
+            const paidBtn = document.createElement("button");
+            paidBtn.textContent = "Mark Paid";
+            paidBtn.className = "accept-btn";
+            paidBtn.onclick = () => markAdminExpensePaid(row);
+            actionTd.appendChild(paidBtn);
+          }
+
+          const delBtn = document.createElement("button");
+          delBtn.textContent = "Delete";
+          delBtn.className = "reject-btn";
+          delBtn.onclick = () => deleteAdminExpense(row);
+          actionTd.appendChild(delBtn);
+
+          tr.appendChild(actionTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      renderAdminWiseSummary();
+    }
+
+    function exportAdminExpenseCSV() {
+      if (!lastAdminExpenseRows.length) {
+        alert("No admin entries to export.");
+        return;
+      }
+      const lines = [
+        ["Date", "Admin User ID", "Admin Name", "Note", "Status", "Amount"],
+        ...lastAdminExpenseRows.map(r => [
+          r.expense_date || "",
+          `"${String(r.admin_user_id || "").replace(/"/g, '""')}"`,
+          `"${String(r.admin_name || "Admin").replace(/"/g, '""')}"`,
+          `"${String(r.note || "").replace(/"/g, '""')}"`,
+          r.payment_status || "Unpaid",
+          Number(r.amount || 0)
+        ])
+      ];
+      const csv = lines.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "satyanshi-admin-payments.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function getMonday(date) {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      const day = d.getDay();
+      d.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+      return d;
+    }
+
+    function getStartMonday() {
+      let saved = localStorage.getItem(START_KEY);
+      if (!saved) {
+        saved = localDateKey(getMonday(new Date()));
+        localStorage.setItem(START_KEY, saved);
+      }
+      const parts = saved.split("-").map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function buildWeeklyReport() {
+      const source = yearOrders.length ? yearOrders : allOrders;
+      const currentMonday = getMonday(new Date());
+      const startMonday = getStartMonday();
+      let weeks = [];
+      let target = START_TARGET;
+
+      for (let week = new Date(startMonday); week <= currentMonday; week.setDate(week.getDate() + 7)) {
+        const start = new Date(week);
+        const end = new Date(week);
+        end.setDate(end.getDate() + 7);
+
+        const sales = source.reduce((sum, order) => {
+          const date = getOrderDate(order);
+          if (!date || getStatus(order) === "Rejected") return sum;
+          if (date >= start && date < end) return sum + Number(order.total_amount || 0);
+          return sum;
+        }, 0);
+
+        const reached = sales >= target;
+        weeks.push({
+          start: new Date(start),
+          end: new Date(end),
+          sales, target, reached,
+          current: localDateKey(start) === localDateKey(currentMonday)
+        });
+        target = reached ? NEXT_TARGET : START_TARGET;
+      }
+      return weeks;
+    }
+
+    function updateSalesDashboard() {
+      const now = new Date();
+      const today = localDateKey(now);
+      const source = yearOrders.length ? yearOrders : allOrders;
+
+      const todayOrders = source.filter(o => {
+        const d = getOrderDate(o);
+        return d && localDateKey(d) === today;
+      });
+
+      const monthOrders = source.filter(o => {
+        const d = getOrderDate(o);
+        return d && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+      });
+
+      document.getElementById("todaySales").innerText = rupees(getSales(todayOrders));
+      document.getElementById("monthSales").innerText = rupees(getSales(monthOrders));
+
+      const weeks = buildWeeklyReport();
+      const current = weeks[weeks.length - 1];
+      const target = current ? current.target : START_TARGET;
+      const sales = current ? current.sales : 0;
+      const reached = sales >= target;
+
+      document.getElementById("weeklyTarget").innerText = rupees(target);
+      document.getElementById("weeklySales").innerText = rupees(sales);
+
+      const percent = target > 0 ? Math.min(100, (sales / target) * 100) : 0;
+      document.getElementById("progressFill").style.width = percent + "%";
+      document.getElementById("progressText").innerText = Math.floor(percent) + "% Completed";
+
+      const status = document.getElementById("targetStatus");
+      if (reached) {
+        status.innerText = "✅ Target Reached!";
+        status.className = "status green";
+      } else {
+        status.innerText = "⏳ Target Not Reached";
+        status.className = "status red";
+      }
+
+      document.getElementById("nextTarget").innerText =
+        "Next Week Target: " + rupees(reached ? NEXT_TARGET : START_TARGET);
+
+      const recent = weeks.slice(-4).reverse();
+      const box = document.getElementById("fourWeeks");
+      box.innerHTML = "";
+
+      recent.forEach((week, index) => {
+        const div = document.createElement("div");
+        div.className = "week-box";
+        const label = week.current ? "Current Week" : "Week " + (recent.length - index);
+        const statusText = week.reached ? "✅ Reached" : "❌ Not Reached";
+        div.innerHTML = `
+<h3>${label}</h3>
+<p>${localDateKey(week.start)} to ${localDateKey(new Date(week.end.getTime() - 86400000))}</p>
+<strong>${rupees(week.sales)}</strong>
+<p>Target: ${rupees(week.target)}</p>
+<p>${statusText}</p>
+`;
+        box.appendChild(div);
+      });
+    }
+
+    function summarizeOrders(orders) {
+      let orderCount = 0, doneCount = 0, pendingCount = 0, totalPrice = 0, discountAmount = 0, netPayPaid = 0, receivableUnpaid = 0;
+      const itemMap = new Map();
+
+      orders.forEach(order => {
+        if (getStatus(order) === "Rejected") return;
+        orderCount++;
+        const status = getStatus(order);
+        const amount = Number(order.total_amount || 0);
+
+        if (status === "Delivered") doneCount++;
+        if (status === "Pending") pendingCount++;
+
+        totalPrice += amount;
+        discountAmount += getOrderDiscount(order);
+
+        if (isPaid(order)) {
+          netPayPaid += amount;
+        } else {
+          receivableUnpaid += amount;
+        }
+
+        if (Array.isArray(order.products)) {
+          order.products.forEach(p => {
+            const name = p.name || p.product_name || "Product";
+            const qty = Number(p.quantity || 1);
+            itemMap.set(name, (itemMap.get(name) || 0) + qty);
+          });
+        }
+      });
+
+      const itemSummary = Array.from(itemMap.entries())
+        .map(([name, qty]) => `${name} × ${qty}`)
+        .join(", ");
+
+      return { orderCount, doneCount, pendingCount, totalPrice, discountAmount, netPayPaid, receivableUnpaid, itemSummary };
+    }
+
+    function buildDateRangeReport() {
+      const rows = allOrders.filter(order => isOrderInSelectedRange(order));
+      const rpt = summarizeOrders(rows);
+
+      document.getElementById("rptDoneCount").innerText = rpt.doneCount;
+      document.getElementById("rptPendingCount").innerText = rpt.pendingCount;
+      document.getElementById("rptTotalPrice").innerText = rupees(rpt.totalPrice);
+      document.getElementById("rptDiscountAmount").innerText = rupees(rpt.discountAmount);
+      document.getElementById("rptNetPay").innerText = rpt.netPayPaid > 0 ? rupees(rpt.netPayPaid) : "₹0 (No Paid Orders)";
+      document.getElementById("rptReceivable").innerText = rupees(rpt.receivableUnpaid);
+      document.getElementById("rptItemNames").innerText = rpt.itemSummary || "No items in selected dates";
+
+      return rpt;
+    }
+
+    function populateYearOptions() {
+      const select = document.getElementById("reportYear");
+      const currentYear = new Date().getFullYear();
+      const selectedBefore = Number(select.value) || currentYear;
+      const years = new Set([currentYear]);
+
+      yearOrders.forEach(o => {
+        const d = getOrderDate(o);
+        if (d) years.add(d.getFullYear());
+      });
+
+      const sorted = Array.from(years).sort((a, b) => b - a);
+      select.innerHTML = "";
+      sorted.forEach(y => {
+        const opt = document.createElement("option");
+        opt.value = y;
+        opt.textContent = y;
+        select.appendChild(opt);
+      });
+
+      select.value = years.has(selectedBefore) ? selectedBefore : currentYear;
+    }
+
+    function getYearMonthBreakdown(targetYear) {
+      const rows = yearOrders.filter(o => {
+        const d = getOrderDate(o);
+        return d && d.getFullYear() === targetYear;
+      });
+
+      const yearSummary = summarizeOrders(rows);
+      const months = MONTH_NAMES.map((name, mIdx) => {
+        const mOrders = rows.filter(o => {
+          const d = getOrderDate(o);
+          return d && d.getMonth() === mIdx;
+        });
+        return { month: name, ...summarizeOrders(mOrders) };
+      });
+
+      return { yearSummary, months };
+    }
+
+    function renderYearReport() {
+      const targetYear = Number(document.getElementById("reportYear").value) || new Date().getFullYear();
+      const { yearSummary, months } = getYearMonthBreakdown(targetYear);
+
+      document.getElementById("yrOrdersCount").innerText = yearSummary.orderCount;
+      document.getElementById("yrDonePending").innerText = `${yearSummary.doneCount} / ${yearSummary.pendingCount}`;
+      document.getElementById("yrTotalPrice").innerText = rupees(yearSummary.totalPrice);
+      document.getElementById("yrDiscount").innerText = rupees(yearSummary.discountAmount);
+      document.getElementById("yrNetPay").innerText = yearSummary.netPayPaid > 0 ? rupees(yearSummary.netPayPaid) : "₹0 (No Paid Orders)";
+      document.getElementById("yrReceivable").innerText = rupees(yearSummary.receivableUnpaid);
+
+      const tbody = document.getElementById("yearMonthRows");
+      tbody.innerHTML = "";
+
+      months.forEach(m => {
+        const tr = document.createElement("tr");
+        [
+          `${m.month} ${targetYear}`,
+          m.orderCount,
+          m.doneCount,
+          m.pendingCount,
+          rupees(m.totalPrice),
+          rupees(m.discountAmount),
+          m.netPayPaid > 0 ? rupees(m.netPayPaid) : "₹0",
+          rupees(m.receivableUnpaid),
+          m.itemSummary || "-"
+        ].forEach(val => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportDateReportCSV() {
+      const rpt = buildDateRangeReport();
+      const fromVal = showAllDates ? "all" : (document.getElementById("fromDate").value || "start");
+      const toVal = showAllDates ? "all" : (document.getElementById("toDate").value || "end");
+
+      const lines = [
+        ["From Date", "To Date", "Done Orders", "Pending Orders", "Total Price", "Discount Amount", "Net Pay (Paid Only)", "Receivable (Unpaid)", "Items"],
+        [fromVal, toVal, rpt.doneCount, rpt.pendingCount, rpt.totalPrice, rpt.discountAmount, rpt.netPayPaid, rpt.receivableUnpaid, `"${rpt.itemSummary.replace(/"/g, '""')}"`]
+      ];
+
+      const csv = lines.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `satyanshi-report-${fromVal}-to-${toVal}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportYearReportCSV() {
+      const targetYear = Number(document.getElementById("reportYear").value) || new Date().getFullYear();
+      const { months } = getYearMonthBreakdown(targetYear);
+
+      const lines = [
+        ["Month", "Orders", "Done", "Pending", "Total Price", "Discount", "Net Pay (Paid Only)", "Receivable (Unpaid)", "Items"],
+        ...months.map(m => [
+          `${m.month} ${targetYear}`,
+          m.orderCount,
+          m.doneCount,
+          m.pendingCount,
+          m.totalPrice,
+          m.discountAmount,
+          m.netPayPaid,
+          m.receivableUnpaid,
+          `"${(m.itemSummary || "").replace(/"/g, '""')}"`
+        ])
+      ];
+
+      const csv = lines.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `satyanshi-year-report-${targetYear}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function showOrders(filter, button) {
+      currentFilter = filter;
+      document.querySelectorAll(".cards .card").forEach(card => card.classList.remove("active"));
+      if (button) button.classList.add("active");
+      displayOrders();
+    }
+
+    async function updateOrderStatus(order, newStatus) {
+      const currentStatus = getStatus(order);
+
+      if (currentStatus === "Delivered" || currentStatus === "Rejected") {
+        alert("This order is final and view-only.");
+        return;
+      }
+
+      if (currentStatus === "Pending" && !["Accepted", "Rejected"].includes(newStatus)) {
+        alert("Please Accept or Reject the order first.");
+        return;
+      }
+
+      if (newStatus === "Delivered" && !isPaid(order)) {
+        alert("Please mark payment as Paid before marking Delivered.");
+        return;
+      }
+
+      const confirmed = await showConfirm(`Change order status to "${newStatus}"?`);
+      if (!confirmed) return;
+
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .update({ order_status: newStatus })
+        .eq("id", order.id)
+        .eq("order_status", currentStatus)
+        .select("id,order_status");
+
+      if (error) {
+        alert("Order update failed: " + error.message);
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        alert("Order was already updated. Refreshing...");
+        await loadOrders();
+        return;
+      }
+
+      order.order_status = newStatus;
+      const yrMatch = yearOrders.find(o => o.id === order.id);
+      if (yrMatch) yrMatch.order_status = newStatus;
+
+      updateCounts();
+      updateSalesDashboard();
+      buildDateRangeReport();
+      renderYearReport();
+      displayOrders();
+      alert("Order updated to " + newStatus + "!");
+    }
+
+    async function updatePayment(order, select) {
+      if (isPaid(order)) {
+        select.value = "Paid";
+        select.disabled = true;
+        return;
+      }
+
+      if (select.value !== "Paid") return;
+
+      const confirmed = await showConfirm("Have you received this payment? Confirm as Paid?");
+      if (!confirmed) {
+        select.value = "Unpaid";
+        return;
+      }
+
+      select.disabled = true;
+
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .update({ payment_status: "Paid" })
+        .eq("id", order.id)
+        .select("id,payment_status");
+
+      if (error || !data || data.length === 0) {
+        alert("Payment update failed: " + (error?.message || "Order not found"));
+        select.value = "Unpaid";
+        select.disabled = false;
+        return;
+      }
+
+      order.payment_status = "Paid";
+      const yrMatch = yearOrders.find(o => o.id === order.id);
+      if (yrMatch) yrMatch.payment_status = "Paid";
+
+      updateCounts();
+      buildDateRangeReport();
+      renderYearReport();
+      displayOrders();
+      alert("Payment marked as Paid!");
+    }
+
+    function getSourceForFilter() {
+      if (currentFilter === "Monthly" || currentFilter === "Yearly") {
+        return yearOrders.length ? yearOrders : allOrders;
+      }
+      return allOrders.filter(isOrderInSelectedRange);
+    }
+
+    function displayOrders() {
+      const list = document.getElementById("orderList");
+      const message = document.getElementById("message");
+      const title = document.getElementById("filterTitle");
+
+      list.innerHTML = "";
+      const now = new Date();
+      const pool = getSourceForFilter();
+
+      const filtered = pool.filter(order => {
+        const status = getStatus(order);
+        const date = getOrderDate(order);
+
+        if (currentFilter === "All") return true;
+        if (["Pending", "Accepted", "Ready to Ship", "Shipped", "Out for Delivery", "Delivered", "Rejected"].includes(currentFilter)) {
+          return status === currentFilter;
+        }
+        if (!date) return false;
+        if (currentFilter === "Monthly") return date.getMonth() === now.getMonth() && date.getFullYear() === now.getFullYear();
+        if (currentFilter === "Yearly") return date.getFullYear() === now.getFullYear();
+        return true;
+      });
+
+      title.innerText = `Showing ${currentFilter} Orders (${filtered.length})`;
+
+      if (filtered.length === 0) {
+        message.innerText = "No orders found.";
+        return;
+      }
+      message.innerText = "";
+
+      filtered.forEach(order => {
+        const row = document.createElement("tr");
+        const status = getStatus(order);
+
+        [
+          order.order_id || order.id,
+          order.customer_name || "-",
+          order.mobile || "-",
+          formatProducts(order),
+          rupees(order.total_amount || 0)
+        ].forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+
+        if (status === "Pending") {
+          const accept = document.createElement("button");
+          accept.textContent = "Accept";
+          accept.className = "accept-btn";
+          accept.onclick = () => updateOrderStatus(order, "Accepted");
+
+          const reject = document.createElement("button");
+          reject.textContent = "Reject";
+          reject.className = "reject-btn";
+          reject.onclick = () => updateOrderStatus(order, "Rejected");
+
+          actionCell.append(accept, reject);
+        } else if (status === "Delivered") {
+          const badge = document.createElement("span");
+          badge.textContent = "Delivered (View Only)";
+          badge.className = "view-badge";
+          actionCell.appendChild(badge);
+        } else if (status === "Rejected") {
+          const label = document.createElement("strong");
+          label.textContent = "Rejected";
+          label.style.color = "#c0392b";
+          actionCell.appendChild(label);
+        } else {
+          const currentBadge = document.createElement("div");
+          currentBadge.innerHTML = `<strong>${status}</strong>`;
+          currentBadge.style.marginBottom = "6px";
+          currentBadge.style.color = "#12613a";
+          actionCell.appendChild(currentBadge);
+
+          const stage = NEXT_STAGE_MAP[status];
+          if (stage) {
+            const btn = document.createElement("button");
+            btn.textContent = stage.label;
+            btn.className = stage.nextStatus === "Delivered" ? "accept-btn" : "ship-btn";
+            btn.onclick = () => updateOrderStatus(order, stage.nextStatus);
+            actionCell.appendChild(btn);
+          }
+        }
+
+        row.appendChild(actionCell);
+
+        const paymentCell = document.createElement("td");
+        const currentPayment = order.payment_status || "Unpaid";
+
+        if (status === "Delivered" || isPaid(order)) {
+          const span = document.createElement("span");
+          span.textContent = isPaid(order) ? "Paid" : currentPayment;
+          span.className = "view-badge";
+          paymentCell.appendChild(span);
+        } else {
+          const payment = document.createElement("select");
+          ["Unpaid", "Paid"].forEach(st => {
+            const opt = document.createElement("option");
+            opt.value = st;
+            opt.textContent = st;
+            payment.appendChild(opt);
+          });
+          payment.value = currentPayment;
+          payment.className = "unpaid-select";
+          payment.addEventListener("change", () => updatePayment(order, payment));
+          paymentCell.appendChild(payment);
+        }
+
+        row.appendChild(paymentCell);
+        list.appendChild(row);
+      });
+    }
+
+    function updateCounts() {
+      const now = new Date();
+      const rangeOrders = allOrders.filter(isOrderInSelectedRange);
+      const calSource = yearOrders.length ? yearOrders : allOrders;
+      let pending = 0, accepted = 0, ready = 0, shipped = 0, out = 0, delivered = 0, rejected = 0, monthly = 0, yearly = 0;
+
+      rangeOrders.forEach(order => {
+        const status = getStatus(order);
+        if (status === "Pending") pending++;
+        if (status === "Accepted") accepted++;
+        if (status === "Ready to Ship") ready++;
+        if (status === "Shipped") shipped++;
+        if (status === "Out for Delivery") out++;
+        if (status === "Delivered") delivered++;
+        if (status === "Rejected") rejected++;
+      });
+
+      calSource.forEach(order => {
+        const date = getOrderDate(order);
+        if (!date) return;
+        if (date.getFullYear() === now.getFullYear()) {
+          yearly++;
+          if (date.getMonth() === now.getMonth()) monthly++;
+        }
+      });
+
+      document.getElementById("totalOrders").innerText = rangeOrders.length;
+      document.getElementById("pendingOrders").innerText = pending;
+      document.getElementById("acceptedOrders").innerText = accepted;
+      document.getElementById("readyOrders").innerText = ready;
+      document.getElementById("shippedOrders").innerText = shipped;
+      document.getElementById("outOrders").innerText = out;
+      document.getElementById("deliveredOrders").innerText = delivered;
+      document.getElementById("rejectedOrders").innerText = rejected;
+      document.getElementById("monthlyOrders").innerText = monthly;
+      document.getElementById("yearlyOrders").innerText = yearly;
+    }
+
+    async function loadYearOrders() {
+      const { data, error } = await supabaseClient
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!error && data) {
+        yearOrders = data;
+        populateYearOptions();
+      }
+    }
+
+    async function loadOrders() {
+      const message = document.getElementById("message");
+      const info = document.getElementById("dateRangeInfo");
+      message.innerText = "Loading orders...";
+
+      let query = supabaseClient
+        .from("orders")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (!showAllDates) {
+        const fromVal = document.getElementById("fromDate").value;
+        const toVal = document.getElementById("toDate").value;
+
+        if (fromVal) {
+          const startIso = new Date(`${fromVal}T00:00:00`).toISOString();
+          query = query.gte("created_at", startIso);
+        }
+        if (toVal) {
+          const endIso = new Date(`${toVal}T23:59:59.999`).toISOString();
+          query = query.lte("created_at", endIso);
+        }
+        info.innerText = `Showing orders from ${fromVal || "start"} to ${toVal || "now"} (Last 7 days default)`;
+      } else {
+        info.innerText = "Showing all dates (full history)";
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        message.innerText = "Error: " + error.message;
+        return;
+      }
+
+      allOrders = data || [];
+      await loadYearOrders();
+      updateCounts();
+      updateSalesDashboard();
+      buildDateRangeReport();
+      renderYearReport();
+      displayOrders();
+    }
+
+    async function loadCustomerReviews() {
+      const list = document.getElementById("reviewList");
+      const message = document.getElementById("reviewMessage");
+      message.innerText = "Loading reviews...";
+      list.innerHTML = "";
+
+      let query = supabaseClient
+        .from("customer_reviews")
+        .select("id, customer_name, rating, review_text, created_at, status, is_approved")
+        .order("created_at", { ascending: false });
+
+      if (!showAllDates) {
+        const fromVal = document.getElementById("fromDate").value;
+        const toVal = document.getElementById("toDate").value;
+        if (fromVal) query = query.gte("created_at", new Date(`${fromVal}T00:00:00`).toISOString());
+        if (toVal) query = query.lte("created_at", new Date(`${toVal}T23:59:59.999`).toISOString());
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        message.innerText = "Error: " + error.message;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        message.innerText = "No customer reviews found.";
+        return;
+      }
+
+      message.innerText = "Total Reviews: " + data.length;
+
+      data.forEach(review => {
+        const row = document.createElement("tr");
+        [
+          review.customer_name || "-",
+          "⭐".repeat(Number(review.rating) || 0),
+          review.review_text || "-",
+          review.created_at ? new Date(review.created_at).toLocaleDateString("en-IN") : "-"
+        ].forEach(value => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        statusCell.textContent = review.status || "Pending";
+        row.appendChild(statusCell);
+
+        const actionCell = document.createElement("td");
+        if (review.status === "Pending") {
+          const approve = document.createElement("button");
+          approve.textContent = "Approve";
+          approve.className = "accept-btn";
+          approve.onclick = () => updateReviewStatus(review, "Approved");
+
+          const reject = document.createElement("button");
+          reject.textContent = "Reject";
+          reject.className = "reject-btn";
+          reject.onclick = () => updateReviewStatus(review, "Rejected");
+
+          actionCell.append(approve, reject);
+        } else {
+          actionCell.textContent = "-";
+        }
+        row.appendChild(actionCell);
+        list.appendChild(row);
+      });
+    }
+
+    async function updateReviewStatus(review, newStatus) {
+      const confirmed = await showConfirm(`Are you sure you want to ${newStatus} this review?`);
+      if (!confirmed) return;
+
+      const { data, error } = await supabaseClient
+        .from("customer_reviews")
+        .update({ status: newStatus, is_approved: newStatus === "Approved" })
+        .eq("id", review.id)
+        .eq("status", "Pending")
+        .select("id");
+
+      if (error) {
+        alert("Review update failed: " + error.message);
+        return;
+      }
+      if (!data || data.length === 0) {
+        alert("Review already updated. Refreshing...");
+        await loadCustomerReviews();
+        return;
+      }
+      alert(`Review ${newStatus} successfully!`);
+      await loadCustomerReviews();
+    }
+
+    async function initializeDashboard() {
+      const allowed = await checkAdminAccess();
+      if (allowed) {
+        initDefaultDates();
+        document.getElementById("fromDate").addEventListener("change", applyDateRange);
+        document.getElementById("toDate").addEventListener("change", applyDateRange);
+        await loadTeamUsers();
+        await loadCustomers();
+        await loadAdminExpenses();
+        await loadOrders();
+        await loadCustomerReviews();
+      }
+    }
+
+    initializeDashboard();
+  </script>
+
+</body>
+
+</html>

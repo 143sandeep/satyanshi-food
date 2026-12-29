@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satyanshi Food - Offers & Coupons</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+
+body{
+ font-family:Georgia,serif;
+ background:#fff4df;
+ color:#063d24;
+ padding:15px;
+}
+
+header{
+background:linear-gradient(135deg,#f8df9c,#fffaf0,#f5d47a);
+padding:14px 4%;
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-wrap:wrap;
+gap:15px;
+box-shadow:0 5px 18px #75551d30;
+border-bottom:3px solid var(--gold-dark);
+}
+
+.company-logo{
+ width:115px;
+ height:115px;
+ object-fit:contain;
+ background:#fff8e9;
+ border-radius:50%;
+ padding:7px;
+ margin-bottom:10px;
+}
+
+header h1{
+ font-size:27px;
+}
+
+header p{
+ margin-top:7px;
+}
+
+h2{
+ margin:20px 0 12px;
+ color:#07502b;
+}
+
+h3{
+ margin-bottom:12px;
+}
+
+.card{
+ background:#fff;
+ padding:16px;
+ border-radius:12px;
+ margin-bottom:20px;
+ box-shadow:0 2px 10px #0001;
+}
+
+label{
+ display:block;
+ margin-top:12px;
+ font-weight:bold;
+}
+
+input,select{
+ width:100%;
+ padding:12px;
+ margin-top:6px;
+ border:1px solid #c9b98f;
+ border-radius:7px;
+ font-size:15px;
+ background:#fffdf8;
+ color:#063d24;
+}
+
+button{
+ border:0;
+ padding:11px 15px;
+ border-radius:7px;
+ cursor:pointer;
+ font-weight:bold;
+ font-size:14px;
+}
+
+.main-btn{
+ width:100%;
+ margin-top:16px;
+ background:#07502b;
+ color:#f8d66d;
+}
+
+.small-btn{
+ background:#07502b;
+ color:white;
+ margin:4px;
+}
+
+.delete-btn{
+ background:#a52222;
+ color:white;
+}
+
+.off-btn{
+ background:#777;
+ color:white;
+}
+
+.on-btn{
+ background:#087a3b;
+ color:white;
+}
+
+.item{
+ border:1px solid #e5d6b5;
+ padding:12px;
+ border-radius:8px;
+ margin:10px 0;
+ background:#fffdf7;
+}
+
+.item p{
+ margin:7px 0;
+ word-break:break-word;
+}
+
+.product-option{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ margin:8px 0;
+}
+
+.product-option input{
+ width:auto;
+ margin:0;
+}
+
+.picker-display{
+ background:#fffdf8;
+ cursor:pointer;
+}
+
+.status{
+ color:#087a3b;
+ font-weight:bold;
+}
+
+/* POPUP SETTINGS PREVIEW */
+
+.popup-preview{
+ background:linear-gradient(145deg,#fff8e9,#f5e3b9);
+ border:2px solid #d6a52b;
+ border-radius:14px;
+ padding:18px;
+ text-align:center;
+ margin-top:15px;
+}
+
+.popup-preview img{
+ width:85px;
+ height:85px;
+ object-fit:contain;
+ background:white;
+ border-radius:50%;
+ padding:5px;
+}
+
+.popup-preview h3{
+ color:#07502b;
+ margin:10px 0;
+}
+
+.popup-code{
+ display:inline-block;
+ background:#063d24;
+ color:#f8d66d;
+ padding:10px 20px;
+ border:2px dashed #e9b943;
+ border-radius:8px;
+ font-size:22px;
+ font-weight:bold;
+ margin:10px 0;
+}
+
+.help-text{
+ color:#765d35;
+ font-size:13px;
+ margin-top:7px;
+ line-height:1.5;
+}
+
+/* OVERLAY */
+
+.overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:9999;
+ align-items:center;
+ justify-content:center;
+ padding:12px;
+}
+
+.popup{
+ background:#fff8e9;
+ width:100%;
+ max-width:390px;
+ max-height:90vh;
+ overflow-y:auto;
+ padding:17px;
+ border-radius:14px;
+ box-shadow:0 5px 25px #0005;
+}
+
+.popup h3{
+ text-align:center;
+ color:#07502b;
+ margin-bottom:15px;
+}
+
+/* CALENDAR */
+
+.calendar-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:12px;
+}
+
+.calendar-head button{
+ background:#07502b;
+ color:white;
+}
+
+.calendar-grid{
+ display:grid;
+ grid-template-columns:repeat(7,1fr);
+ gap:5px;
+ text-align:center;
+}
+
+.day-name{
+ font-weight:bold;
+ padding:7px 0;
+ font-size:13px;
+}
+
+.day{
+ padding:10px 0;
+ border-radius:6px;
+ background:#f4ead5;
+ cursor:pointer;
+}
+
+.day.selected{
+ background:#e7b936;
+ color:#063d24;
+ font-weight:bold;
+}
+
+.day.today{
+ border:2px solid #07502b;
+}
+
+.day.empty{
+ background:transparent;
+ cursor:default;
+}
+
+.popup-actions{
+ display:flex;
+ gap:10px;
+ margin-top:15px;
+}
+
+.popup-actions button{
+ flex:1;
+}
+
+.ok-btn{
+ background:#07502b;
+ color:#f8d66d;
+}
+
+.cancel-btn{
+ background:#777;
+ color:white;
+}
+
+/* TIME PICKER */
+
+.time-preview{
+ text-align:center;
+ font-size:27px;
+ font-weight:bold;
+ color:#07502b;
+ padding:12px;
+ background:#f5e6c4;
+ border-radius:8px;
+ margin-bottom:12px;
+}
+
+.time-label{
+ font-weight:bold;
+ margin:12px 0 7px;
+}
+
+.hour-grid{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:7px;
+}
+
+.minute-grid{
+ display:grid;
+ grid-template-columns:repeat(6,1fr);
+ gap:6px;
+ max-height:145px;
+ overflow-y:auto;
+ padding:3px;
+}
+
+.time-choice{
+ background:#eee3ce;
+ color:#063d24;
+ padding:10px 4px;
+ border-radius:6px;
+}
+
+.time-choice.selected{
+ background:#e7b936;
+ color:#063d24;
+ border:2px solid #07502b;
+}
+
+.period-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.period-grid button{
+ background:#eee3ce;
+ color:#063d24;
+}
+
+.period-grid button.selected{
+ background:#e7b936;
+ border:2px solid #07502b;
+}
+
+@media(max-width:350px){
+ .minute-grid{
+  grid-template-columns:repeat(5,1fr);
+ }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <img
+  class="company-logo"
+  src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+  alt="Satyanshi Food Company Logo">
+
+ <h1>🌿 Satyanshi Food</h1>
+ <p>Godavari Traditional Foods</p>
+ <p>Offers & Coupons Management</p>
+</header>
+
+<!-- HOMEPAGE POPUP SETTINGS -->
+<div class="card">
+ <h2>🎁 Homepage Welcome Popup Settings</h2>
+
+ <label>
+  <input type="checkbox" id="popupEnabled"
+   style="width:auto;margin-right:8px">
+  Enable Homepage Coupon Popup
+ </label>
+
+ <label>Choose Coupon for Homepage Popup</label>
+ <select id="popupCoupon">
+  <option value="">Loading coupons...</option>
+ </select>
+
+ <label>Popup Heading</label>
+ <input id="popupHeading" type="text"
+  value="Welcome to Satyanshi Food!">
+
+ <label>Popup Message</label>
+ <input id="popupMessage" type="text"
+  value="Enjoy our traditional Godavari taste with a special discount!">
+
+ <label>Popup Button Text</label>
+ <input id="popupButtonText" type="text"
+  value="Shop Now">
+
+ <label>Show Again After</label>
+ <select id="popupFrequency">
+  <option value="session">Once per browser session</option>
+  <option value="daily">Once per day</option>
+  <option value="always">Every homepage visit</option>
+ </select>
+
+ <div class="popup-preview">
+  <img
+   src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+   alt="Company Logo">
+  <h3 id="previewHeading">Welcome to Satyanshi Food!</h3>
+  <p id="previewMessage">
+   Enjoy our traditional Godavari taste with a special discount!
+  </p>
+  <div class="popup-code" id="previewCoupon">WELCOME10</div>
+  <p id="previewDiscount">10% OFF</p>
+  <p class="help-text">Coupon validity will follow its saved start and expiry dates.</p>
+ </div>
+
+ <button class="main-btn" onclick="savePopupSettings()">
+  Save Homepage Popup Settings
+ </button>
+
+ <p class="help-text">
+  Select a coupon below to decide which coupon appears on your homepage.
+  The popup will only appear while the selected coupon is active and within
+  its validity period.
+ </p>
+</div>
+
+<!-- FESTIVAL OFFER -->
+<div class="card">
+ <h2>🎉 Create Festival Offer</h2>
+
+ <label>Offer Name</label>
+ <input id="offerName" type="text"
+  placeholder="Example: Sankranti Special">
+
+ <label>Discount Percentage</label>
+ <input id="offerDiscount" type="number"
+  min="1" max="100" placeholder="Example: 10">
+
+ <label>Apply Offer To</label>
+ <select id="appliesTo" onchange="showProducts()">
+  <option value="all">All Products</option>
+  <option value="selected">Selected Products</option>
+ </select>
+
+ <div id="productSelection" style="display:none">
+  <label>Select Products</label>
+  <div id="productsList">Loading products...</div>
+ </div>
+
+ <label>Offer Start Date</label>
+ <input id="offerStartDateDisplay" class="picker-display"
+  readonly placeholder="Select Start Date"
+  onclick="openCalendar('offerStartDate')">
+ <input id="offerStartDate" type="hidden">
+
+ <label>Offer Start Time</label>
+ <input id="offerStartTimeDisplay" class="picker-display"
+  readonly placeholder="Select Start Time"
+  onclick="openTimePicker('offerStartTime')">
+ <input id="offerStartTime" type="hidden" value="09:00">
+
+ <label>Offer Expiry Date</label>
+ <input id="offerEndDateDisplay" class="picker-display"
+  readonly placeholder="Select Expiry Date"
+  onclick="openCalendar('offerEndDate')">
+ <input id="offerEndDate" type="hidden">
+
+ <label>Offer Expiry Time</label>
+ <input id="offerEndTimeDisplay" class="picker-display"
+  readonly placeholder="Select Expiry Time"
+  onclick="openTimePicker('offerEndTime')">
+ <input id="offerEndTime" type="hidden" value="23:59">
+
+ <button class="main-btn" onclick="saveOffer()">
+  Save Festival Offer
+ </button>
+</div>
+
+<!-- OFFER LIST -->
+<div class="card">
+ <h2>📢 Festival Offers</h2>
+ <div id="offersList">Loading offers...</div>
+</div>
+<!-- COUPON -->
+<div class="card">
+ <h2>🎟️ Create Coupon</h2>
+
+ <label>Coupon Code</label>
+ <input id="couponCode" type="text"
+  placeholder="Example: WELCOME10">
+
+ <label>Discount Type</label>
+ <select id="couponType">
+  <option value="percentage">Percentage</option>
+  <option value="fixed">Fixed Amount (₹)</option>
+ </select>
+
+ <label>Discount Value</label>
+ <input id="couponDiscount" type="number"
+  min="1" placeholder="Discount">
+
+ <label>Minimum Order Amount</label>
+ <input id="minimumOrder" type="number"
+  min="0" value="0">
+
+ <label>Maximum Uses</label>
+ <input id="maximumUses" type="number"
+  min="1" placeholder="Leave empty for unlimited">
+
+ <label>Coupon Start Date</label>
+ <input id="couponStartDateDisplay" class="picker-display"
+  readonly placeholder="Select Start Date"
+  onclick="openCalendar('couponStartDate')">
+ <input id="couponStartDate" type="hidden">
+
+ <label>Coupon Start Time</label>
+ <input id="couponStartTimeDisplay" class="picker-display"
+  readonly placeholder="Select Start Time"
+  onclick="openTimePicker('couponStartTime')">
+ <input id="couponStartTime" type="hidden" value="09:00">
+
+ <label>Coupon Expiry Date</label>
+ <input id="couponEndDateDisplay" class="picker-display"
+  readonly placeholder="Select Expiry Date"
+  onclick="openCalendar('couponEndDate')">
+ <input id="couponEndDate" type="hidden">
+
+ <label>Coupon Expiry Time</label>
+ <input id="couponEndTimeDisplay" class="picker-display"
+  readonly placeholder="Select Expiry Time"
+  onclick="openTimePicker('couponEndTime')">
+ <input id="couponEndTime" type="hidden" value="23:59">
+
+ <button class="main-btn" onclick="saveCoupon()">
+  Save Coupon
+ </button>
+</div>
+
+<!-- COUPON LIST -->
+<div class="card">
+ <h2>🎫 Available Coupons</h2>
+ <div id="couponsList">Loading coupons...</div>
+</div>
+
+<!-- CALENDAR POPUP -->
+<div class="overlay" id="calendarOverlay">
+ <div class="popup">
+  <h3>Select Date</h3>
+
+  <div class="calendar-head">
+   <button onclick="changeMonth(-1)">❮</button>
+   <strong id="monthYear"></strong>
+   <button onclick="changeMonth(1)">❯</button>
+  </div>
+
+  <div class="calendar-grid" id="calendarGrid"></div>
+
+  <div class="popup-actions">
+   <button class="cancel-btn"
+    onclick="closePicker('calendarOverlay')">Cancel</button>
+   <button class="ok-btn"
+    onclick="confirmCalendar()">OK</button>
+  </div>
+ </div>
+</div>
+
+<!-- TIME PICKER -->
+<div class="overlay" id="timeOverlay">
+ <div class="popup">
+  <h3>Select Time</h3>
+
+  <div class="time-preview" id="timePreview">09:00 AM</div>
+
+  <div class="time-label">Select Hour</div>
+  <div class="hour-grid" id="hourChoices"></div>
+
+  <div class="time-label">Select Minutes</div>
+  <div class="minute-grid" id="minuteChoices"></div>
+
+  <div class="time-label">Select AM / PM</div>
+  <div class="period-grid" id="periodChoices"></div>
+
+  <div class="popup-actions">
+   <button class="cancel-btn"
+    onclick="closePicker('timeOverlay')">Cancel</button>
+   <button class="ok-btn"
+    onclick="confirmTime()">OK</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const db=window.supabaseClient;
+
+if(!db){
+ alert("Supabase connection not found. Check supabase.js");
+}
+
+/* COMMON */
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,function(c){
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+ });
+}
+
+function dateValue(dateId,timeId){
+ const date=document.getElementById(dateId).value;
+ const time=document.getElementById(timeId).value;
+
+ if(!date)return null;
+
+ return date+"T"+(time||"00:00")+":00";
+}
+
+function closePicker(id){
+ document.getElementById(id).style.display="none";
+}
+
+/* DATE PICKER */
+
+let calendarTarget="";
+let calendarYear;
+let calendarMonth;
+let selectedCalendarDate="";
+
+function formatDate(y,m,d){
+ return y+"-"+String(m+1).padStart(2,"0")+"-"+
+ String(d).padStart(2,"0");
+}
+
+function openCalendar(targetId){
+ calendarTarget=targetId;
+
+ const current=document.getElementById(targetId).value;
+ const today=new Date();
+
+ if(current){
+  const parts=current.split("-");
+  calendarYear=Number(parts[0]);
+  calendarMonth=Number(parts[1])-1;
+  selectedCalendarDate=current;
+ }else{
+  calendarYear=today.getFullYear();
+  calendarMonth=today.getMonth();
+  selectedCalendarDate="";
+ }
+
+ renderCalendar();
+ document.getElementById("calendarOverlay").style.display="flex";
+}
+
+function renderCalendar(){
+ const names=["January","February","March","April","May","June",
+ "July","August","September","October","November","December"];
+
+ document.getElementById("monthYear").textContent=
+ names[calendarMonth]+" "+calendarYear;
+
+ const grid=document.getElementById("calendarGrid");
+ const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+ let html=days.map(d=>
+  `<div class="day-name">${d}</div>`
+ ).join("");
+
+ const firstDay=new Date(calendarYear,calendarMonth,1).getDay();
+ const totalDays=new Date(calendarYear,calendarMonth+1,0).getDate();
+
+ for(let i=0;i<firstDay;i++){
+  html+='<div class="day empty"></div>';
+ }
+
+ const today=new Date();
+ const todayText=formatDate(
+  today.getFullYear(),today.getMonth(),today.getDate()
+ );
+
+ for(let d=1;d<=totalDays;d++){
+  const date=formatDate(calendarYear,calendarMonth,d);
+
+  let cls="day";
+  if(date===selectedCalendarDate)cls+=" selected";
+  if(date===todayText)cls+=" today";
+
+  html+=`
+   <div class="${cls}"
+    onclick="selectCalendarDate('${date}')">${d}</div>`;
+ }
+
+ grid.innerHTML=html;
+}
+
+function selectCalendarDate(date){
+ selectedCalendarDate=date;
+ renderCalendar();
+}
+
+function changeMonth(change){
+ calendarMonth+=change;
+
+ if(calendarMonth<0){
+  calendarMonth=11;
+  calendarYear--;
+ }
+
+ if(calendarMonth>11){
+  calendarMonth=0;
+  calendarYear++;
+ }
+
+ renderCalendar();
+}
+
+function confirmCalendar(){
+ if(!selectedCalendarDate){
+  alert("Please select a date.");
+  return;
+ }
+
+ document.getElementById(calendarTarget).value=
+ selectedCalendarDate;
+
+ const p=selectedCalendarDate.split("-");
+
+ document.getElementById(calendarTarget+"Display").value=
+ p[2]+"-"+p[1]+"-"+p[0];
+
+ closePicker("calendarOverlay");
+}
+
+/* TIME PICKER */
+
+let timeTarget="";
+let selectedHour=9;
+let selectedMinute=0;
+let selectedPeriod="AM";
+
+function openTimePicker(targetId){
+ timeTarget=targetId;
+
+ const value=document.getElementById(targetId).value||"09:00";
+ const parts=value.split(":");
+
+ const hour24=Number(parts[0]);
+ selectedMinute=Number(parts[1]);
+
+ selectedPeriod=hour24>=12?"PM":"AM";
+ selectedHour=hour24%12;
+
+ if(selectedHour===0)selectedHour=12;
+
+ renderTimePicker();
+ document.getElementById("timeOverlay").style.display="flex";
+}
+
+function renderTimePicker(){
+ let hoursHTML="";
+
+ for(let h=1;h<=12;h++){
+  hoursHTML+=`
+   <button type="button"
+    class="time-choice ${selectedHour===h?'selected':''}"
+    onclick="chooseHour(${h})">${h}</button>`;
+ }
+
+ document.getElementById("hourChoices").innerHTML=hoursHTML;
+
+ let minutesHTML="";
+
+ for(let m=0;m<60;m++){
+  minutesHTML+=`
+   <button type="button"
+    class="time-choice ${selectedMinute===m?'selected':''}"
+    onclick="chooseMinute(${m})">
+    ${String(m).padStart(2,"0")}
+   </button>`;
+ }
+
+ document.getElementById("minuteChoices").innerHTML=minutesHTML;
+
+ document.getElementById("periodChoices").innerHTML=`
+  <button type="button"
+   class="${selectedPeriod==='AM'?'selected':''}"
+   onclick="choosePeriod('AM')">AM</button>
+
+  <button type="button"
+   class="${selectedPeriod==='PM'?'selected':''}"
+   onclick="choosePeriod('PM')">PM</button>
+ `;
+
+ updateTimePreview();
+}
+
+function chooseHour(h){
+ selectedHour=h;
+ renderTimePicker();
+}
+
+function chooseMinute(m){
+ selectedMinute=m;
+ renderTimePicker();
+}
+
+function choosePeriod(p){
+ selectedPeriod=p;
+ renderTimePicker();
+}
+
+function updateTimePreview(){
+ document.getElementById("timePreview").textContent=
+ selectedHour+":"+
+ String(selectedMinute).padStart(2,"0")+" "+selectedPeriod;
+}
+
+function confirmTime(){
+ let hour24=selectedHour%12;
+
+ if(selectedPeriod==="PM")hour24+=12;
+
+ const value=String(hour24).padStart(2,"0")+":"+
+ String(selectedMinute).padStart(2,"0");
+
+ document.getElementById(timeTarget).value=value;
+
+ document.getElementById(timeTarget+"Display").value=
+ selectedHour+":"+
+ String(selectedMinute).padStart(2,"0")+" "+selectedPeriod;
+
+ closePicker("timeOverlay");
+}
+
+/* PRODUCT SELECTION */
+
+async function loadProducts(){
+ const box=document.getElementById("productsList");
+
+ const {data,error}=await db
+  .from("products")
+  .select("id,product_name")
+  .order("id");
+
+ if(error){
+  box.textContent="Unable to load products: "+error.message;
+  return;
+ }
+
+ if(!data||data.length===0){
+  box.textContent="No products available.";
+  return;
+ }
+
+ box.innerHTML=data.map(p=>`
+  <label class="product-option">
+   <input type="checkbox" class="productCheck"
+    value="${escapeHTML(p.id)}">
+   <span>${escapeHTML(p.product_name)}</span>
+  </label>
+ `).join("");
+}
+
+function showProducts(){
+ document.getElementById("productSelection").style.display=
+ document.getElementById("appliesTo").value==="selected"
+ ?"block":"none";
+}
+
+/* SAVE FESTIVAL OFFER */
+
+async function saveOffer(){
+ if(!db)return;
+
+ const name=document.getElementById("offerName").value.trim();
+ const discount=Number(document.getElementById("offerDiscount").value);
+ const applies=document.getElementById("appliesTo").value;
+
+ const start=dateValue("offerStartDate","offerStartTime");
+ const end=dateValue("offerEndDate","offerEndTime");
+
+ if(!name||!discount||discount<1||discount>100){
+  alert("Enter valid offer name and discount (1-100%).");
+  return;
+ }
+
+ if(!start||!end||new Date(end)<=new Date(start)){
+  alert("Select valid start and expiry date/time.");
+  return;
+ }
+
+ let selectedProducts=[];
+
+ if(applies==="selected"){
+  selectedProducts=[
+   ...document.querySelectorAll(".productCheck:checked")
+  ].map(x=>Number(x.value));
+
+  if(!selectedProducts.length){
+   alert("Please select at least one product.");
+   return;
+  }
+ }
+
+ const {data,error}=await db.from("offers").insert([{
+  offer_name:name,
+  discount_type:"percentage",
+  discount_value:discount,
+  applies_to:applies,
+  is_active:true,
+  start_date:start,
+  end_date:end
+ }]).select().single();
+
+ if(error){
+  alert("Offer save failed: "+error.message);
+  return;
+ }
+
+ if(applies==="selected"){
+  const rows=selectedProducts.map(id=>({
+   offer_id:data.id,
+   product_id:id
+  }));
+
+  const result=await db.from("offer_products").insert(rows);
+
+  if(result.error){
+   await db.from("offers").delete().eq("id",data.id);
+   alert("Product mapping failed: "+result.error.message);
+   return;
+  }
+ }
+
+ alert("Festival offer saved successfully!");
+
+ document.getElementById("offerName").value="";
+ document.getElementById("offerDiscount").value="";
+ document.getElementById("offerStartDate").value="";
+ document.getElementById("offerStartDateDisplay").value="";
+ document.getElementById("offerEndDate").value="";
+ document.getElementById("offerEndDateDisplay").value="";
+ document.getElementById("offerStartTime").value="09:00";
+ document.getElementById("offerStartTimeDisplay").value="";
+ document.getElementById("offerEndTime").value="23:59";
+ document.getElementById("offerEndTimeDisplay").value="";
+ document.getElementById("appliesTo").value="all";
+ document.getElementById("productSelection").style.display="none";
+
+ await loadOffers();
+}
+  /* LOAD FESTIVAL OFFERS */
+
+async function loadOffers(){
+ const box=document.getElementById("offersList");
+
+ const {data,error}=await db.from("offers")
+  .select("*")
+  .order("id",{ascending:false});
+
+ if(error){
+  box.textContent="Unable to load offers: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="No festival offers available.";
+  return;
+ }
+
+ box.innerHTML=data.map(o=>`
+  <div class="item">
+   <h3>${escapeHTML(o.offer_name)}</h3>
+   <p>Discount: ${escapeHTML(o.discount_value)}%</p>
+   <p>Apply To: ${escapeHTML(o.applies_to)}</p>
+   <p>Status: ${o.is_active?"Active":"Inactive"}</p>
+   <p>Start: ${o.start_date?new Date(o.start_date).toLocaleString():"Not set"}</p>
+   <p>Expiry: ${o.end_date?new Date(o.end_date).toLocaleString():"Not set"}</p>
+
+   <button class="small-btn ${o.is_active?'off-btn':'on-btn'}"
+    onclick="toggleOffer(${o.id},${!o.is_active})">
+    ${o.is_active?'Turn OFF':'Turn ON'}
+   </button>
+
+   <button class="small-btn delete-btn"
+    onclick="deleteOffer(${o.id})">Delete</button>
+  </div>
+ `).join("");
+}
+
+async function toggleOffer(id,status){
+ const {error}=await db.from("offers")
+  .update({is_active:status}).eq("id",id);
+
+ if(error){alert(error.message);return;}
+ await loadOffers();
+}
+
+async function deleteOffer(id){
+ if(!confirm("Delete this offer?"))return;
+
+ const {error}=await db.from("offers").delete().eq("id",id);
+
+ if(error){alert(error.message);return;}
+ await loadOffers();
+}
+
+/* SAVE COUPON */
+
+async function saveCoupon(){
+ if(!db)return;
+
+ const code=document.getElementById("couponCode").value.trim().toUpperCase();
+ const type=document.getElementById("couponType").value;
+ const discount=Number(document.getElementById("couponDiscount").value);
+ const minimum=Number(document.getElementById("minimumOrder").value||0);
+
+ const maxValue=document.getElementById("maximumUses").value.trim();
+ const maximum=maxValue===""?null:Number(maxValue);
+
+ const start=dateValue("couponStartDate","couponStartTime");
+ const end=dateValue("couponEndDate","couponEndTime");
+
+ if(!code||!discount||discount<=0){
+  alert("Enter valid coupon code and discount.");
+  return;
+ }
+
+ if(type==="percentage"&&discount>100){
+  alert("Percentage discount cannot exceed 100.");
+  return;
+ }
+
+ if(minimum<0||(maximum!==null&&(!Number.isInteger(maximum)||maximum<1))){
+  alert("Enter valid minimum order and maximum uses.");
+  return;
+ }
+
+ if(!start||!end||new Date(end)<=new Date(start)){
+  alert("Select valid coupon start and expiry date/time.");
+  return;
+ }
+
+ const {error}=await db.from("coupons").insert([{
+  coupon_code:code,
+  discount_type:type,
+  discount_value:discount,
+  minimum_order:minimum,
+  maximum_uses:maximum,
+  used_count:0,
+  start_date:start,
+  end_date:end,
+  is_active:true
+ }]);
+
+ if(error){
+  alert("Coupon save failed: "+error.message);
+  return;
+ }
+
+ alert("Coupon saved successfully!");
+
+ document.getElementById("couponCode").value="";
+ document.getElementById("couponDiscount").value="";
+ document.getElementById("minimumOrder").value="0";
+ document.getElementById("maximumUses").value="";
+ document.getElementById("couponStartDate").value="";
+ document.getElementById("couponStartDateDisplay").value="";
+ document.getElementById("couponEndDate").value="";
+ document.getElementById("couponEndDateDisplay").value="";
+ document.getElementById("couponStartTime").value="09:00";
+ document.getElementById("couponStartTimeDisplay").value="";
+ document.getElementById("couponEndTime").value="23:59";
+ document.getElementById("couponEndTimeDisplay").value="";
+
+ await loadCoupons();
+ await loadPopupCouponOptions();
+}
+
+/* LOAD COUPONS */
+
+async function loadCoupons(){
+ const box=document.getElementById("couponsList");
+
+ const {data,error}=await db.from("coupons")
+  .select("*")
+  .order("id",{ascending:false});
+
+ if(error){
+  box.textContent="Unable to load coupons: "+error.message;
+  return;
+ }
+
+ if(!data||!data.length){
+  box.textContent="No coupons available.";
+  return;
+ }
+
+ box.innerHTML=data.map(c=>`
+  <div class="item">
+   <h3>${escapeHTML(c.coupon_code)}</h3>
+   <p>Type: ${escapeHTML(c.discount_type)}</p>
+   <p>Discount: ${escapeHTML(c.discount_value)}</p>
+   <p>Minimum Order: ₹${escapeHTML(c.minimum_order)}</p>
+   <p>Maximum Uses: ${c.maximum_uses===null?"Unlimited":escapeHTML(c.maximum_uses)}</p>
+   <p>Used Count: ${escapeHTML(c.used_count)}</p>
+   <p>Status: ${c.is_active?"Active":"Inactive"}</p>
+   <p>Start: ${c.start_date?new Date(c.start_date).toLocaleString():"Not set"}</p>
+   <p>Expiry: ${c.end_date?new Date(c.end_date).toLocaleString():"Not set"}</p>
+
+   <button class="small-btn ${c.is_active?'off-btn':'on-btn'}"
+    onclick="toggleCoupon(${c.id},${!c.is_active})">
+    ${c.is_active?'Turn OFF':'Turn ON'}
+   </button>
+
+   <button class="small-btn delete-btn"
+    onclick="deleteCoupon(${c.id})">Delete</button>
+  </div>
+ `).join("");
+}
+
+async function toggleCoupon(id,status){
+ const {error}=await db.from("coupons")
+  .update({is_active:status}).eq("id",id);
+
+ if(error){alert(error.message);return;}
+
+ await loadCoupons();
+ await loadPopupCouponOptions();
+}
+
+async function deleteCoupon(id){
+ if(!confirm("Delete this coupon?"))return;
+
+ const {error}=await db.from("coupons").delete().eq("id",id);
+
+ if(error){alert(error.message);return;}
+
+ await loadCoupons();
+ await loadPopupCouponOptions();
+}
+
+/* HOMEPAGE POPUP COUPON OPTIONS */
+
+async function loadPopupCouponOptions(){
+ const select=document.getElementById("popupCoupon");
+ const previous=select.value;
+
+ const {data,error}=await db.from("coupons")
+  .select("id,coupon_code,discount_type,discount_value,start_date,end_date,is_active")
+  .order("id",{ascending:false});
+
+ if(error){
+  select.innerHTML='<option value="">Unable to load coupons</option>';
+  console.error(error);
+  return;
+ }
+
+ select.innerHTML='<option value="">Select Coupon</option>';
+
+ (data||[]).forEach(c=>{
+  const option=document.createElement("option");
+  option.value=c.id;
+  option.textContent=c.coupon_code+(c.is_active?"":" (Inactive)");
+  option.dataset.code=c.coupon_code;
+  option.dataset.type=c.discount_type;
+  option.dataset.discount=c.discount_value;
+  select.appendChild(option);
+ });
+
+ if(previous)select.value=previous;
+
+ updatePopupPreview();
+}
+
+function updatePopupPreview(){
+ const select=document.getElementById("popupCoupon");
+ const option=select.options[select.selectedIndex];
+
+ if(option&&option.value){
+  document.getElementById("previewCoupon").textContent=
+   option.dataset.code||"COUPON";
+
+  document.getElementById("previewDiscount").textContent=
+   option.dataset.discount+
+   (option.dataset.type==="percentage"?"% OFF":" OFF");
+ }
+}
+
+document.getElementById("popupCoupon").addEventListener("change",updatePopupPreview);
+
+["popupHeading","popupMessage"].forEach(id=>{
+ document.getElementById(id).addEventListener("input",()=>{
+  document.getElementById("previewHeading").textContent=
+   document.getElementById("popupHeading").value;
+
+  document.getElementById("previewMessage").textContent=
+   document.getElementById("popupMessage").value;
+ });
+});
+
+/* SAVE HOMEPAGE POPUP SETTINGS */
+
+async function savePopupSettings(){
+ if(!db)return;
+
+ const enabled=document.getElementById("popupEnabled").checked;
+ const couponId=document.getElementById("popupCoupon").value;
+
+ if(enabled&&!couponId){
+  alert("Please select a coupon for homepage popup.");
+  return;
+ }
+
+ const settings={
+  id:1,
+  is_enabled:enabled,
+  coupon_id:couponId?Number(couponId):null,
+  popup_heading:document.getElementById("popupHeading").value.trim(),
+  popup_message:document.getElementById("popupMessage").value.trim(),
+  button_text:document.getElementById("popupButtonText").value.trim(),
+  frequency:document.getElementById("popupFrequency").value
+ };
+
+ const {error}=await db.from("homepage_popup_settings")
+  .upsert(settings,{onConflict:"id"});
+
+ if(error){
+  alert("Popup settings save failed: "+error.message);
+  return;
+ }
+
+ alert("Homepage popup settings saved successfully!");
+}
+
+/* LOAD HOMEPAGE POPUP SETTINGS */
+
+async function loadPopupSettings(){
+ const {data,error}=await db.from("homepage_popup_settings")
+  .select("*").eq("id",1).maybeSingle();
+
+ if(error){
+  console.error("Popup settings:",error.message);
+  return;
+ }
+
+ if(!data)return;
+
+ document.getElementById("popupEnabled").checked=!!data.is_enabled;
+ document.getElementById("popupCoupon").value=data.coupon_id||"";
+ document.getElementById("popupHeading").value=data.popup_heading||"Welcome to Satyanshi Food!";
+ document.getElementById("popupMessage").value=data.popup_message||"Enjoy our traditional Godavari taste with a special discount!";
+ document.getElementById("popupButtonText").value=data.button_text||"Shop Now";
+ document.getElementById("popupFrequency").value=data.frequency||"session";
+
+ updatePopupPreview();
+}
+
+/* INITIAL LOAD */
+
+document.addEventListener("DOMContentLoaded",async()=>{
+ if(!db)return;
+
+ await loadProducts();
+ await loadOffers();
+ await loadCoupons();
+ await loadPopupCouponOptions();
+ await loadPopupSettings();
+});
+</script>
+
+</body>
+</html>

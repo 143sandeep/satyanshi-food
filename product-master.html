@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Satyanshi Food - Admin Products</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{
+ box-sizing:border-box;
+}
+
+body{
+ margin:0;
+ padding:18px;
+ font-family:Georgia,serif;
+ background:#fff4df;
+ color:#26382b;
+}
+
+.container{
+ max-width:700px;
+ margin:auto;
+ background:#fff4df;
+ padding:20px;
+ border-radius:16px;
+ border:2px solid #e9b943;
+ box-shadow:0 5px 20px #0001;
+}
+
+.header{
+ text-align:center;
+ padding:18px;
+ background:#fff4df;
+ border:1px solid #e9b943;
+ border-radius:14px;
+ margin-bottom:22px;
+}
+
+.logo{
+ width:115px;
+ height:115px;
+ object-fit:contain;
+ border-radius:50%;
+ border:3px solid #e9b943;
+ background:#fffaf0;
+ padding:4px;
+}
+
+.header h2{
+ color:#063d24;
+ margin:10px 0 5px;
+}
+
+.header p{
+ color:#145b32;
+ margin:5px;
+}
+
+h3{
+ color:#063d24;
+ border-bottom:2px solid #e9b943;
+ padding-bottom:8px;
+ margin-top:22px;
+}
+
+label{
+ display:block;
+ margin-top:10px;
+ font-weight:bold;
+ color:#145b32;
+}
+
+input,textarea,select{
+ width:100%;
+ padding:12px;
+ margin:7px 0;
+ border:1px solid #d8bd78;
+ border-radius:8px;
+ background:#fffaf0;
+ color:#26382b;
+ font-size:15px;
+ font-family:Georgia,serif;
+}
+
+input:focus,textarea:focus,select:focus{
+ outline:2px solid #e9b943;
+}
+
+button{
+ width:100%;
+ padding:13px;
+ margin:6px 0;
+ border:0;
+ border-radius:8px;
+ background:#063d24;
+ color:white;
+ font-weight:bold;
+ font-size:15px;
+ cursor:pointer;
+}
+
+button:hover{
+ background:#145b32;
+}
+
+.secondary{
+ background:#e9b943;
+ color:#26382b;
+}
+
+.secondary:hover{
+ background:#d6a64f;
+}
+
+.delete{
+ background:#a52b2b;
+}
+
+.product{
+ border:1px solid #e9b943;
+ background:#fffaf0;
+ padding:14px;
+ margin:12px 0;
+ border-radius:10px;
+}
+
+.product b{
+ color:#063d24;
+ font-size:17px;
+}
+
+.product p{
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+
+.actions{
+ display:flex;
+ gap:8px;
+}
+
+.actions button{
+ flex:1;
+}
+
+.price-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:5px 12px;
+}
+
+@media(max-width:450px){
+ .price-grid{
+  grid-template-columns:1fr;
+ }
+ .container{
+  padding:14px;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<img
+ class="logo"
+ src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+ alt="Satyanshi Food Logo">
+
+<h2>🌿 Satyanshi Food</h2>
+
+<p>Godavari Traditional Foods</p>
+
+<p>Admin Product Management</p>
+
+</div>
+
+<h3 id="formTitle">Create New Product</h3>
+
+<input type="hidden" id="productId">
+
+<label>Product Name</label>
+<input id="name" placeholder="Enter product name">
+
+<label>Category</label>
+<select id="category">
+<option value="">Select Category</option>
+<option>Pickles</option>
+<option>Sweets</option>
+<option>Snacks</option>
+<option>Others</option>
+</select>
+
+<label>Description</label>
+<textarea id="description"
+placeholder="Product description"></textarea>
+
+<label>Product Image URL</label>
+<input id="image_url" placeholder="Image URL">
+
+<label>Stock Quantity</label>
+<input id="stock" type="number" min="0" value="0">
+
+<h3>Weight Wise Prices</h3>
+
+<div class="price-grid">
+
+<div>
+<label>250g Price (₹)</label>
+<input id="price_250g" type="number" min="0" step="0.01">
+</div>
+
+<div>
+<label>500g Price (₹)</label>
+<input id="price_500g" type="number" min="0" step="0.01">
+</div>
+
+<div>
+<label>1kg Price (₹)</label>
+<input id="price_1kg" type="number" min="0" step="0.01">
+</div>
+
+<div>
+<label>2kg Price (₹)</label>
+<input id="price_2kg" type="number" min="0" step="0.01">
+</div>
+
+<div>
+<label>5kg Price (₹)</label>
+<input id="price_5kg" type="number" min="0" step="0.01">
+</div>
+
+<div>
+<label>Default Price (₹)</label>
+<input id="price" type="number" min="0" step="0.01">
+</div>
+
+</div>
+
+<button onclick="saveProduct()">
+💾 Save Product
+</button>
+
+<button class="secondary" onclick="clearForm()">
+Clear Form
+</button>
+
+<h3>Existing Products</h3>
+
+<div id="products">Loading products...</div>
+
+</div>
+</body>
+</html>
+<script>
+
+const db = window.supabaseClient || window.supabase;
+
+const fields = [
+ "name",
+ "category",
+ "description",
+ "image_url",
+ "stock",
+ "price_250g",
+ "price_500g",
+ "price_1kg",
+ "price_2kg",
+ "price_5kg",
+ "price"
+];
+
+function getVal(id){
+ return document.getElementById(id).value.trim();
+}
+
+function setVal(id,value){
+ document.getElementById(id).value = value ?? "";
+}
+
+function clearForm(){
+
+ document.getElementById("productId").value = "";
+
+ fields.forEach(id => setVal(id,""));
+
+ setVal("stock","0");
+
+ document.getElementById("formTitle").textContent =
+ "Create New Product";
+
+}
+
+async function loadProducts(){
+
+ const box = document.getElementById("products");
+
+ if(!db || !db.from){
+  box.textContent = "Supabase connection not found. Check supabase.js";
+  return;
+ }
+
+ box.textContent = "Loading products...";
+
+ try{
+
+  const {data,error} = await db
+   .from("products")
+   .select("*")
+   .order("id");
+
+  if(error){
+   box.textContent = "Error: " + error.message;
+   return;
+  }
+
+  box.innerHTML = "";
+
+  if(!data || data.length === 0){
+   box.textContent = "No products available.";
+   return;
+  }
+
+  data.forEach(p => {
+
+   const card = document.createElement("div");
+   card.className = "product";
+
+   const name = document.createElement("b");
+   name.textContent =
+    p.product_name || p["product name"] || "Product";
+
+   const details = document.createElement("p");
+
+   details.textContent =
+    "Default: ₹" + (p.price ?? 0) +
+    " | 250g: ₹" + (p.price_250g ?? "-") +
+    " | 500g: ₹" + (p.price_500g ?? "-") +
+    " | 1kg: ₹" + (p.price_1kg ?? "-") +
+    " | 2kg: ₹" + (p.price_2kg ?? "-") +
+    " | 5kg: ₹" + (p.price_5kg ?? "-") +
+    " | Stock: " + (p.stock ?? 0);
+
+   const edit = document.createElement("button");
+   edit.textContent = "Edit";
+   edit.onclick = () => editProduct(p);
+
+   const del = document.createElement("button");
+   del.textContent = "Delete";
+   del.className = "delete";
+   del.onclick = () => deleteProduct(p.id);
+
+   const actions = document.createElement("div");
+   actions.className = "actions";
+
+   actions.append(edit,del);
+
+   card.append(name,details,actions);
+
+   box.appendChild(card);
+
+  });
+
+ }catch(error){
+
+  box.textContent = "Loading error: " + error.message;
+
+ }
+
+}
+
+function editProduct(p){
+
+ setVal("productId",p.id);
+
+ setVal("name",p.product_name || p["product name"]);
+ setVal("category",p.category);
+ setVal("description",p.description);
+ setVal("image_url",p.image_url);
+ setVal("stock",p.stock);
+
+ setVal("price",p.price);
+ setVal("price_250g",p.price_250g);
+ setVal("price_500g",p.price_500g);
+ setVal("price_1kg",p.price_1kg);
+ setVal("price_2kg",p.price_2kg);
+ setVal("price_5kg",p.price_5kg);
+
+ document.getElementById("formTitle").textContent =
+  "Update Product";
+
+ window.scrollTo(0,0);
+
+}
+
+async function saveProduct(){
+
+ if(!db || !db.from){
+  alert("Supabase connection not found");
+  return;
+ }
+
+ const name = getVal("name");
+
+ if(!name){
+  alert("Please enter product name");
+  return;
+ }
+
+ const stockValue = getVal("stock");
+
+ if(stockValue !== "" && Number(stockValue) < 0){
+  alert("Stock cannot be negative");
+  return;
+ }
+
+ const product = {
+
+  product_name: name,
+  category: getVal("category"),
+  description: getVal("description"),
+  image_url: getVal("image_url"),
+  stock: Number(stockValue || 0),
+  price: Number(getVal("price") || 0)
+
+ };
+
+ [
+  "price_250g",
+  "price_500g",
+  "price_1kg",
+  "price_2kg",
+  "price_5kg"
+ ].forEach(id => {
+
+  const value = getVal(id);
+
+  product[id] = value === "" ? null : Number(value);
+
+ });
+
+ const id = getVal("productId");
+
+ try{
+
+  let result;
+
+  if(id){
+
+   result = await db
+    .from("products")
+    .update(product)
+    .eq("id",id);
+
+  }else{
+
+   result = await db
+    .from("products")
+    .insert(product);
+
+  }
+
+  if(result.error){
+
+   alert("Save failed: " + result.error.message);
+   return;
+
+  }
+
+  alert(
+   id
+    ? "Product updated successfully!"
+    : "Product created successfully!"
+  );
+
+  clearForm();
+
+  await loadProducts();
+
+ }catch(error){
+
+  alert("Error: " + error.message);
+
+ }
+
+}
+
+async function deleteProduct(id){
+
+ if(!confirm("Are you sure you want to delete this product?")){
+  return;
+ }
+
+ if(!db || !db.from){
+  alert("Supabase connection not found");
+  return;
+ }
+
+ const {error} = await db
+  .from("products")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  alert("Delete failed: " + error.message);
+  return;
+ }
+
+ alert("Product deleted successfully");
+
+ await loadProducts();
+
+}
+
+loadProducts();
+
+</script>
+</body>
+</html>
+

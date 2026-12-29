@@ -1,0 +1,433 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Georgia, serif;
+  background: #fff8e7;
+  color: #123b1b;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(120deg, #063b19, #12652c);
+  color: #f8d66d;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo span {
+  font-size: 38px;
+}
+
+.logo h1 {
+  font-size: 25px;
+}
+
+.logo p {
+  color: #ffe6a0;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.cart {
+  font-size: 23px;
+  color: white;
+}
+
+/* Navigation */
+.navbar {
+  background: #f3c54c;
+  padding: 14px 8px;
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.navbar a {
+  color: #123b1b;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* Hero */
+.hero {
+  min-height: 350px;
+  background:
+    linear-gradient(90deg, rgba(255,248,225,.96), rgba(255,248,225,.25)),
+    url("https://images.unsplash.com/photo-1547592180-85f173990554?w=1200")
+    center/cover;
+  display: flex;
+  align-items: center;
+  padding: 30px;
+}
+
+.hero-content {
+  max-width: 420px;
+}
+
+.hero h2 {
+  font-size: 38px;
+  color: #075025;
+  margin-bottom: 15px;
+}
+
+.hero p {
+  font-size: 19px;
+  color: #4c260e;
+  margin-bottom: 22px;
+}
+
+.shop-btn {
+  display: inline-block;
+  background: #075025;
+  color: #fff2bd;
+  padding: 13px 28px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* Sections */
+.categories,
+.products {
+  padding: 30px 16px;
+  text-align: center;
+}
+
+.categories h2,
+.products h2 {
+  font-size: 28px;
+  color: #075025;
+  margin-bottom: 22px;
+}
+
+.category-grid,
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.category-card,
+.product-card {
+  background: #fffdf4;
+  border: 2px solid #e5b83d;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px #b58c3525;
+}
+
+.category-card {
+  text-decoration: none;
+  color: #075025;
+  padding-bottom: 12px;
+}
+
+.category-card img {
+  width: 100%;
+  height: 145px;
+  object-fit: cover;
+}
+
+.category-card h3 {
+  margin-top: 10px;
+  font-size: 18px;
+}
+
+.category-card p {
+  margin-top: 5px;
+}
+
+/* Products */
+.product-card {
+  padding-bottom: 12px;
+}
+
+.product-card img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+}
+
+.product-card h3 {
+  font-size: 17px;
+  margin: 10px 3px 5px;
+}
+
+.product-card p {
+  font-size: 19px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.product-card button {
+  background: #075025;
+  color: white;
+  border: none;
+  padding: 10px 8px;
+  width: 90%;
+  border-radius: 22px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Features */
+.features {
+  background: #f8e5aa;
+  padding: 22px 12px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  text-align: center;
+  font-weight: bold;
+}
+
+/* Footer */
+footer {
+  background: #063b19;
+  color: #ffe6a0;
+  text-align: center;
+  padding: 28px 12px;
+  line-height: 2;
+}
+
+footer h2 {
+  color: #f4c84c;
+  font-size: 27px;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .logo h1 {
+    font-size: 21px;
+  }
+
+  .hero {
+    min-height: 290px;
+    padding: 20px;
+  }
+
+  .hero h2 {
+    font-size: 31px;
+  }
+
+  .navbar {
+    font-size: 13px;
+  }
+
+  .category-card img {
+    height: 115px;
+  }
+
+  .product-card img {
+    height: 110px;
+  }
+
+  .product-card h3 {
+    font-size: 15px;
+  }
+}
+
+
+/* Registration Page */
+.register-section {
+  max-width: 420px;
+  margin: 35px auto;
+  padding: 25px 18px;
+  background: #fffdf4;
+  border: 2px solid #d9ad3c;
+  border-radius: 18px;
+  box-shadow: 0 5px 18px #164b2820;
+}
+
+.register-section h2 {
+  color: #075025;
+  margin-bottom: 22px;
+}
+
+.register-section input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 12px 0;
+  border: 1px solid #d9ad3c;
+  border-radius: 8px;
+  background: #fff8e7;
+  font-size: 15px;
+}
+
+.register-section button {
+  width: 100%;
+  background: #075025;
+  color: #f5d16a;
+  padding: 14px;
+  border: 2px solid #d9ad3c;
+  border-radius: 25px;
+  font-weight: bold;
+  margin: 12px 0;
+}
+
+.register-section a {
+  color: #075025;
+  font-weight: bold;
+}
+
+:root {
+  --gold: #c9a23f;
+  --light-gold: #f5d47a;
+  --green: #063d24;
+  --cream: #fff4df;
+  --brown: #79531b;
+}
+
+body {
+  background: var(--cream);
+  color: var(--green);
+}
+
+header, footer {
+  background: linear-gradient(135deg, #032d19, #12613a);
+  color: var(--light-gold);
+}
+
+nav {
+  background: linear-gradient(90deg, #b58a2c, #f1d47e, #b58a2c);
+}
+
+nav a {
+  color: #063d24;
+}
+
+.product-card, .category-card,
+.register-section {
+  background: #fffdf7;
+  border: 2px solid var(--gold);
+  box-shadow: 0 5px 15px #c9a23f30;
+}
+
+button, .shop-btn {
+  background: linear-gradient(135deg, #063d24, #12613a);
+  color: #f5d47a;
+  border: 2px solid var(--gold);
+}
+
+h2, h3 {
+  color: var(--green);
+}
+body {
+  background-color: #fff4df !important;
+}
+
+header, footer {
+  background-color: #063d24 !important;
+  color: #f5d47a !important;
+}
+
+nav {
+  background-color: #c9a23f !important;
+}
+
+.product-card {
+  background-color: #fffdf7 !important;
+  border: 3px solid #c9a23f !important;
+}
+
+/* SATYANSHI FOOD - PREMIUM GOLD FINAL THEME */
+
+body {
+  background: #fff1d5 !important;
+  color: #063d24 !important;
+}
+
+.header,
+header {
+  background: linear-gradient(135deg, #032d19, #12613a) !important;
+  color: #f5d47a !important;
+}
+
+.logo h1 {
+  color: #f5d47a !important;
+}
+
+.logo p {
+  color: #fff0c2 !important;
+}
+
+.navbar,
+nav {
+  background: linear-gradient(90deg, #a87919, #f5d47a, #a87919) !important;
+}
+
+.navbar a,
+nav a {
+  color: #063d24 !important;
+}
+
+.hero {
+  background-color: #f9e5b6 !important;
+}
+
+.categories,
+.products {
+  background: #fff1d5 !important;
+}
+
+.category-card,
+.product-card,
+.register-section {
+  background: #fffaf0 !important;
+  border: 2px solid #c9a23f !important;
+  box-shadow: 0 5px 18px #b58c3540 !important;
+}
+
+.product-card button,
+.register-section button,
+.shop-btn {
+  background: linear-gradient(135deg, #063d24, #12613a) !important;
+  color: #f5d47a !important;
+  border: 2px solid #c9a23f !important;
+}
+
+.features {
+  background: #ead18d !important;
+  color: #063d24 !important;
+}
+
+footer {
+  background: linear-gradient(135deg, #032d19, #12613a) !important;
+  color: #f5d47a !important;
+}
+----cart
+.top-cart {
+  color: #f5d47a;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: bold;
+  float: right;
+  padding: 10px;
+}
+
+#cartCount {
+  background: #c9a23f;
+  color: #063d24;
+  padding: 3px 8px;
+  border-radius: 50%;
+}

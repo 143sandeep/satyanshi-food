@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satyanshi Food - Booking</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Georgia,serif;background:#fff4df;color:#063d24;padding:15px}
+.container{max-width:650px;margin:20px auto;background:#fffaf0;padding:22px;border:2px solid #e9b943;border-radius:16px;box-shadow:0 5px 20px #0001}
+.logo{display:block;width:115px;height:115px;object-fit:contain;margin:0 auto 10px;border-radius:12px}
+h2{text-align:center;color:#063d24;margin-bottom:8px}
+.subtitle{text-align:center;color:#806329;margin-bottom:20px}
+h3{margin:18px 0 10px;color:#145b32}
+label{display:block;font-weight:bold;margin:12px 0 5px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #c8b58c;border-radius:8px;background:white;font-family:Georgia,serif;font-size:15px}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:8px;padding:12px 17px;font-family:Georgia,serif;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.green{background:#063d24;color:white}
+.gold{background:#e9b943;color:#063d24}
+.remove{background:#a52a2a;color:white}
+.full{width:100%;margin-top:15px}
+.product{border-bottom:1px dashed #c8b58c;padding:10px 0;display:flex;justify-content:space-between;gap:10px}
+.product small{color:#806329}
+.price{text-align:right;white-space:nowrap}
+.summary{background:#f7edcf;padding:15px;border-radius:10px;margin-top:15px}
+.summary p{display:flex;justify-content:space-between;padding:5px 0}
+.total{border-top:1px solid #c8b58c;margin-top:8px;padding-top:10px!important;font-size:19px;font-weight:bold}
+.offer-note{color:#13733b;font-size:13px}
+.coupon-row{display:flex;gap:8px;margin-top:8px}
+.coupon-row input{flex:1;min-width:0}
+.coupon-row button{white-space:nowrap}
+#message,#couponMessage{margin-top:12px;font-weight:bold;text-align:center}
+footer{text-align:center;margin-top:22px;color:#806329;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<img class="logo"
+src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+alt="Satyanshi Food Logo">
+
+<h2>SATYANSHI FOOD</h2>
+<p class="subtitle">Godavari Traditional Foods</p>
+
+<form id="bookingForm">
+
+<h3>Customer Details</h3>
+
+<label>Full Name *</label>
+<input id="customerName" required>
+
+<label>Email</label>
+<input id="customerEmail" type="email">
+
+<label>Mobile Number *</label>
+<input id="mobile" type="tel" maxlength="10" pattern="[0-9]{10}" required>
+
+<label>Address *</label>
+<textarea id="address" required></textarea>
+
+<label>City *</label>
+<input id="city" required>
+
+<label>Pincode *</label>
+<input id="pincode" maxlength="6" pattern="[0-9]{6}" required>
+
+<label>Delivery Instructions / Special Note (Optional)</label>
+<textarea id="deliveryNote" placeholder="E.g., Less spicy, gift wrap, or evening delivery..." style="min-height:60px;"></textarea>
+
+<h3>Order Items</h3>
+<div id="cartItems">Loading cart...</div>
+
+<div class="summary">
+<p><span>Subtotal</span><strong id="subtotal">₹0</strong></p>
+<p><span>Special Offer</span><strong id="offerDiscount">-₹0</strong></p>
+<p><span>Coupon Discount</span><strong id="couponDiscount">-₹0</strong></p>
+<p><span>Total Weight</span><strong id="totalWeight">0 g</strong></p>
+<p><span>Delivery Fee</span><strong id="deliveryFee">₹0</strong></p>
+<p class="total"><span>Grand Total</span><strong id="grandTotal">₹0</strong></p>
+</div>
+
+<h3>Coupon Code</h3>
+<div class="coupon-row">
+<input id="couponCode" placeholder="Enter coupon code">
+<button type="button" class="gold" id="applyCoupon">Apply</button>
+</div>
+
+<button type="button" class="remove full" id="removeCoupon" style="display:none">
+Remove Coupon
+</button>
+
+<p id="couponMessage"></p>
+
+<h3>Payment Method</h3>
+<label>Payment</label>
+<select id="paymentMethod">
+<option value="COD">Cash on Delivery (COD)</option>
+</select>
+
+<button type="submit" class="green full" id="placeOrder">
+PLACE ORDER
+</button>
+
+<p id="message"></p>
+</form>
+
+<div id="orderConfirmBox" style="display:none;background:#f7edcf;border:2px solid #13733b;border-radius:14px;padding:20px;margin-top:20px;text-align:center;">
+  <h3 style="color:#13733b;margin-top:0">✅ Order Placed Successfully!</h3>
+  <p style="margin:8px 0">Order ID: <strong id="confirmOrderId"></strong></p>
+  <p style="margin:8px 0;font-size:14px;color:#49351f">Mee order details WhatsApp lo send cheyadaniki kindha button click cheyandi:</p>
+  <a id="confirmWaBtn" href="#" target="_blank" style="display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:12px 22px;border-radius:30px;font-weight:bold;margin:10px 0;">
+    💬 Send Order on WhatsApp
+  </a>
+  <br>
+  <a href="track-order.html" style="display:inline-block;background:#063d24;color:#fff;text-decoration:none;padding:11px 22px;border-radius:30px;font-weight:bold;margin:6px 0;">
+    📦 Track Your Order
+  </a>
+  <br>
+  <a href="index.html" style="display:inline-block;color:#063d24;font-weight:bold;margin-top:8px;text-decoration:underline;">← Back to Home</a>
+</div>
+
+<footer>Powered by Sandeep ❤️</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script>
+/* =====================================
+   SATYANSHI FOOD BOOKING
+===================================== */
+
+let cart=[];
+let offers=[];
+let offerProducts=[];
+let appliedCoupon=null;
+let appliedCouponMobile=null;
+let couponDiscountAmount=0;
+let subtotalAmount=0;
+let specialDiscountAmount=0;
+let deliveryFeeAmount=0;
+let totalWeightGrams=0;
+let finalTotal=0;
+
+const FREE_DELIVERY_MIN = 3000; // ₹1000 paina order ki Free Delivery
+const LOCAL_FREE_PINCODES = ["534211", "534216"]; // Mee local free delivery pincodes ikkada pettandi
+
+const $ = id => document.getElementById(id);
+
+function getClient(){
+  return window.supabaseClient;
+}
+
+function money(value){
+  return "₹"+Number(value||0).toFixed(2);
+}
+
+function normalizeMobile(value){
+  return String(value||"").replace(/\D/g,"");
+}
+
+function parseWeightToGrams(weightStr){
+  const w = String(weightStr || "").toLowerCase().trim();
+  if(!w) return 500;
+  const num = parseFloat(w);
+  if(isNaN(num)) return 500;
+  if(w.includes("kg")) return num * 1000;
+  return num;
+}
+
+function formatWeight(grams){
+  return grams >= 1000 ? (grams / 1000).toFixed(2) + " kg" : grams + " g";
+}
+
+function calculateDeliveryFee(grams, pincode){
+  if(grams <= 0) return 0;
+  const pin = String(pincode || "").trim();
+  const isAPorTS = /^(50|51|52|53)/.test(pin);
+  const kg = Math.ceil(grams / 1000);
+
+  if(!pin || pin.length < 6){
+    return 60 + Math.max(0, kg - 1) * 40;
+  }
+
+  if(isAPorTS){
+    // AP & Telangana: 1st kg ₹60, prathi extra kg ₹40
+    return 60 + Math.max(0, kg - 1) * 40;
+  } else {
+    // Other States: 1st kg ₹100, prathi extra kg ₹60
+    return 100 + Math.max(0, kg - 1) * 60;
+  }
+}
+
+function getCart(){
+  try{
+    const data=JSON.parse(localStorage.getItem("satyanshiCart")||"[]");
+    return Array.isArray(data)?data:[];
+  }catch(error){
+    console.error("Cart parsing error:",error);
+    return [];
+  }
+}
+
+function getItemName(item){
+  return item.product_name||item.name||item.title||"Product";
+}
+
+function getItemPrice(item){
+  return Number(item.price||item.selling_price||0);
+}
+
+function getItemQuantity(item){
+  return Number(item.quantity||item.qty||1);
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g,ch=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  }[ch]));
+}
+
+function showMessage(id,message,color){
+  $(id).textContent=message;
+  $(id).style.color=color||"#063d24";
+}
+
+function parseDate(value,endOfDay=false){
+  if(!value)return null;
+  const str=String(value);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(str)){
+    const [y,m,d]=str.split("-").map(Number);
+    return endOfDay
+      ?new Date(y,m-1,d,23,59,59,999)
+      :new Date(y,m-1,d,0,0,0,0);
+  }
+  return new Date(value);
+}
+
+function dateIsValid(start,end){
+  const now=new Date();
+  const startDate=parseDate(start,false);
+  const endDate=parseDate(end,true);
+  if(startDate&&(isNaN(startDate)||startDate>now))return false;
+  if(endDate&&(isNaN(endDate)||endDate<now))return false;
+  return true;
+}
+
+/* =====================================
+   AUTO-POPULATE CUSTOMER DETAILS
+===================================== */
+
+async function populateCustomerDetails(){
+  const client = getClient();
+  if(!client) return;
+
+  try{
+    const { data: { session }, error: sessionErr } = await client.auth.getSession();
+    if(sessionErr || !session) return;
+
+    const user = session.user;
+    const meta = user.user_metadata || {};
+
+    if($("customerEmail") && !$("customerEmail").value){
+      $("customerEmail").value = user.email || "";
+    }
+
+    const { data: profile, error } = await client
+      .from("customer_profiles")
+      .select("*")
+      .eq("email", user.email)
+      .maybeSingle();
+
+    if(error){
+      console.error("Profile fetch error:", error);
+    }
+
+    if($("customerName") && !$("customerName").value){
+      $("customerName").value =
+        profile?.full_name || profile?.customer_name || profile?.name || meta.full_name || meta.name || "";
+    }
+
+    if($("mobile") && !$("mobile").value){
+      const rawPhone = profile?.mobile || profile?.phone || meta.mobile || meta.phone || "";
+      $("mobile").value = normalizeMobile(rawPhone).slice(-10);
+    }
+
+    if($("address") && !$("address").value){
+      $("address").value = profile?.address || meta.address || "";
+    }
+
+    if($("city") && !$("city").value){
+      $("city").value = profile?.city || meta.city || "";
+    }
+
+    if($("pincode") && !$("pincode").value){
+      $("pincode").value = profile?.pincode || meta.pincode || "";
+      updateTotals();
+    }
+  }catch(err){
+    console.error("Auto-populate error:", err);
+  }
+}
+
+/* =====================================
+   LOAD CART AND OFFERS
+===================================== */
+
+async function loadData(){
+  const client=getClient();
+  try{
+    if(!client){
+      $("cartItems").textContent="Supabase client not found. Check config.js and supabase.js.";
+      return;
+    }
+
+    cart=getCart();
+    if(!cart.length){
+      $("cartItems").textContent="Your cart is empty.";
+      $("placeOrder").disabled=true;
+      return;
+    }
+
+    $("cartItems").textContent="Loading products...";
+
+    const [offerResult,offerProductResult]=await Promise.all([
+      client.from("offers").select("*").eq("is_active",true),
+      client.from("offer_products").select("*")
+    ]);
+
+    if(offerResult.error)throw offerResult.error;
+    if(offerProductResult.error)throw offerProductResult.error;
+
+    offers=offerResult.data||[];
+    offerProducts=offerProductResult.data||[];
+
+    await renderCart();
+  }catch(error){
+    console.error("Loading error:",error);
+    $("cartItems").textContent="Loading failed: "+error.message;
+  }
+}
+
+/* =====================================
+   PRODUCT AND OFFER CALCULATION
+===================================== */
+
+function getMatchingOfferProducts(offer){
+  return offerProducts
+    .filter(x=>String(x.offer_id)===String(offer.id))
+    .map(x=>String(x.product_id));
+}
+
+function calculateDiscount(price,offer){
+  const value=Number(offer.discount_value||0);
+  if(offer.discount_type==="percentage") return price*value/100;
+  if(offer.discount_type==="fixed") return Math.min(value,price);
+  return 0;
+}
+
+function getProductId(item,products){
+  if(item.product_id||item.id){
+    const id=String(item.product_id||item.id);
+    const match=products.find(p=>String(p.id)===id);
+    if(match)return String(match.id);
+  }
+  const name=getItemName(item).toLowerCase();
+  const match=products.find(p=>String(p.product_name||"").toLowerCase()===name);
+  return match?String(match.id):null;
+}
+
+/* =====================================
+   RENDER CART
+===================================== */
+
+async function renderCart(){
+  const client=getClient();
+  const productResult=await client.from("products").select("id,product_name");
+  if(productResult.error)throw productResult.error;
+  const products=productResult.data||[];
+
+  subtotalAmount=0;
+  specialDiscountAmount=0;
+  totalWeightGrams=0;
+  let html="";
+
+  for(const item of cart){
+    const name=getItemName(item);
+    const qty=getItemQuantity(item);
+    const price=getItemPrice(item);
+    const lineTotal=price*qty;
+
+    subtotalAmount+=lineTotal;
+    totalWeightGrams+=parseWeightToGrams(item.weight)*qty;
+    const productId=getProductId(item,products);
+
+    let bestDiscount=0;
+    let bestOfferName="";
+
+    for(const offer of offers){
+      if(!dateIsValid(offer.start_date,offer.end_date)) continue;
+      let eligible=false;
+      if(offer.applies_to==="all") eligible=true;
+      if(offer.applies_to==="selected"&&productId){
+        eligible=getMatchingOfferProducts(offer).includes(productId);
+      }
+      if(!eligible)continue;
+
+      const discount=calculateDiscount(lineTotal,offer);
+      if(discount>bestDiscount){
+        bestDiscount=discount;
+        bestOfferName=offer.offer_name;
+      }
+    }
+
+    specialDiscountAmount+=bestDiscount;
+
+    html+=`
+      <div class="product">
+        <div>
+          <strong>${escapeHtml(name)}</strong><br>
+          <small>${item.weight ? escapeHtml(item.weight) + " • " : ""}Qty: ${qty}</small>
+          ${bestDiscount>0?`<br><span class="offer-note">${escapeHtml(bestOfferName)} applied</span>`:""}
+        </div>
+        <div class="price">
+          ${money(lineTotal)}<br>
+          ${bestDiscount>0?`<small class="offer-note">-${money(bestDiscount)}</small>`:""}
+        </div>
+      </div>
+    `;
+  }
+
+  $("cartItems").innerHTML=html;
+  updateTotals();
+}
+
+/* =====================================
+   TOTALS (WITH FREE DELIVERY CASES)
+===================================== */
+
+function updateTotals(){
+  const afterOffer = Math.max(0, subtotalAmount - specialDiscountAmount);
+  couponDiscountAmount = Math.min(couponDiscountAmount, afterOffer);
+  const discountedTotal = Math.max(0, afterOffer - couponDiscountAmount);
+
+  const pincode = ($("pincode")?.value || "").trim();
+  const isLocalFree = LOCAL_FREE_PINCODES.includes(pincode);
+  const isFreeOrder = discountedTotal >= FREE_DELIVERY_MIN;
+  const isFreeCoupon = appliedCoupon && String(appliedCoupon.coupon_code).toUpperCase() === "FREEDEL";
+
+  if (discountedTotal === 0 || isLocalFree || isFreeOrder || isFreeCoupon) {
+    deliveryFeeAmount = 0;
+  } else {
+    deliveryFeeAmount = calculateDeliveryFee(totalWeightGrams, pincode);
+  }
+
+  finalTotal = discountedTotal + deliveryFeeAmount;
+
+  $("subtotal").textContent = money(subtotalAmount);
+  $("offerDiscount").textContent = "-" + money(specialDiscountAmount);
+  $("couponDiscount").textContent = "-" + money(couponDiscountAmount);
+  if($("totalWeight")) $("totalWeight").textContent = formatWeight(totalWeightGrams);
+  $("deliveryFee").textContent = (deliveryFeeAmount === 0 && discountedTotal > 0) ? "FREE" : money(deliveryFeeAmount);
+  $("grandTotal").textContent = money(finalTotal);
+}
+
+/* =====================================
+   COUPON
+===================================== */
+
+function clearCoupon(message=""){
+  appliedCoupon=null;
+  appliedCouponMobile=null;
+  couponDiscountAmount=0;
+  $("couponCode").disabled=false;
+  $("applyCoupon").disabled=false;
+  $("removeCoupon").style.display="none";
+  updateTotals();
+  if(message) showMessage("couponMessage",message,"#a52a2a");
+}
+
+$("mobile").addEventListener("input",()=>{
+  if(appliedCoupon&&normalizeMobile($("mobile").value)!==appliedCouponMobile){
+    clearCoupon("Mobile number changed. Please apply coupon again.");
+  }
+});
+
+$("pincode").addEventListener("input",()=>{
+  updateTotals();
+});
+
+$("applyCoupon").addEventListener("click",async()=>{
+  const client=getClient();
+  const code=$("couponCode").value.trim().toUpperCase();
+  const mobile=normalizeMobile($("mobile").value);
+
+  if(!client){showMessage("couponMessage","Supabase client not found.","#a52a2a");return;}
+  if(!code){showMessage("couponMessage","Enter coupon code.","#a52a2a");return;}
+  if(mobile.length!==10){showMessage("couponMessage","Enter valid 10 digit mobile number first.","#a52a2a");return;}
+
+  $("applyCoupon").disabled=true;
+
+  try{
+    const {data:coupon,error}=await client
+      .from("coupons")
+      .select("*")
+      .eq("coupon_code",code)
+      .eq("is_active",true)
+      .maybeSingle();
+
+    if(error)throw error;
+    if(!coupon){clearCoupon("Invalid or inactive coupon.");return;}
+    if(!dateIsValid(coupon.start_date,coupon.end_date)){clearCoupon("Coupon is not currently valid.");return;}
+
+    const eligibleAmount=Math.max(0,subtotalAmount-specialDiscountAmount);
+    const minimumOrder=Number(coupon.minimum_order||0);
+    if(eligibleAmount<minimumOrder){clearCoupon("Minimum order amount is "+money(minimumOrder));return;}
+
+    const {data:alreadyUsed,error:usedError}=await client.rpc("check_coupon_used",{
+      p_coupon_id:coupon.id,
+      p_mobile:mobile
+    });
+    if(usedError)throw usedError;
+    if(alreadyUsed){clearCoupon("This coupon has already been used with this mobile number.");return;}
+
+    let discount=0;
+    const value=Number(coupon.discount_value||0);
+    if(coupon.discount_type==="percentage") discount=eligibleAmount*value/100;
+    else if(coupon.discount_type==="fixed") discount=value;
+    discount=Math.min(discount,eligibleAmount);
+
+    appliedCoupon=coupon;
+    appliedCouponMobile=mobile;
+    couponDiscountAmount=discount;
+
+    $("couponCode").disabled=true;
+    $("applyCoupon").disabled=true;
+    $("removeCoupon").style.display="block";
+
+    updateTotals();
+    showMessage("couponMessage","Coupon applied successfully! You saved "+money(discount),"#13733b");
+  }catch(error){
+    console.error("Coupon error:",error);
+    clearCoupon("Coupon error: "+error.message);
+  }finally{
+    $("applyCoupon").disabled=!!appliedCoupon;
+  }
+});
+
+$("removeCoupon").addEventListener("click",()=>{
+  $("couponCode").value="";
+  clearCoupon("Coupon removed.");
+});
+
+/* =====================================
+   PLACE ORDER
+===================================== */
+
+$("bookingForm").addEventListener("submit",async(event)=>{
+  event.preventDefault();
+  const client=getClient();
+  if(!client){showMessage("message","Supabase client not found.","#a52a2a");return;}
+
+  const name=$("customerName").value.trim();
+  const email=$("customerEmail").value.trim();
+  const mobile=normalizeMobile($("mobile").value);
+  const address=$("address").value.trim();
+  const city=$("city").value.trim();
+  const pincode=$("pincode").value.trim();
+  const deliveryNote=($("deliveryNote")?.value||"").trim();
+
+  if(mobile.length!==10){showMessage("message","Enter valid mobile number.","#a52a2a");return;}
+  if(!cart.length){showMessage("message","Your cart is empty.","#a52a2a");return;}
+  if(appliedCoupon&&appliedCouponMobile!==mobile){
+    showMessage("message","Mobile number changed. Apply coupon again.","#a52a2a");
+    return;
+  }
+
+  const button=$("placeOrder");
+  button.disabled=true;
+  button.textContent="Processing...";
+
+  const reserveOrderId=String(Date.now());
+  let couponReserved=false;
+
+  try{
+    if(appliedCoupon){
+      const {data:reserveResult,error:reserveError}=await client.rpc("reserve_coupon",{
+        p_coupon_id:appliedCoupon.id,
+        p_mobile:mobile,
+        p_email:email||null,
+        p_order_id:reserveOrderId
+      });
+      if(reserveError)throw reserveError;
+      if(reserveResult!=="SUCCESS"){
+        throw new Error(
+          reserveResult==="USED"
+          ?"This coupon has already been used with this mobile number."
+          :"Coupon is no longer valid. Please apply it again."
+        );
+      }
+      couponReserved=true;
+    }
+
+    const orderProducts=cart.map(item=>({
+      product_name:getItemName(item),
+      product_id:item.product_id||item.id||null,
+      quantity:getItemQuantity(item),
+      price:getItemPrice(item),
+      weight:item.weight||"",
+      total:getItemPrice(item)*getItemQuantity(item)
+    }));
+
+    const orderData={
+      customer_name:name,
+      mobile:mobile,
+      address:address,
+      city:city,
+      pincode:pincode,
+      customer_email:email||null,
+      products:orderProducts,
+      total_amount:finalTotal,
+      delivery_fee:deliveryFeeAmount,
+      total_weight:formatWeight(totalWeightGrams),
+      delivery_note:deliveryNote||null,
+      order_status:"Pending",
+      payment_method:"COD",
+      payment_status:"Pending"
+    };
+
+    const { data: insertedOrder, error: orderError } = await client
+      .from("orders")
+      .insert([orderData])
+      .select("id")
+      .single();
+
+    if (orderError) throw orderError;
+
+    const realId = insertedOrder?.id ?? reserveOrderId;
+    const orderNumber = "SAT" + realId;
+    orderData.order_number = orderNumber;
+
+    let savedOrders=[];
+    try{savedOrders=JSON.parse(localStorage.getItem("satyanshiOrders")||"[]");}catch(e){savedOrders=[];}
+    savedOrders.push(orderData);
+    localStorage.setItem("satyanshiOrders",JSON.stringify(savedOrders));
+    localStorage.setItem("lastSatyanshiOrder",JSON.stringify(orderData));
+
+    if(email){
+      try{
+        await client.functions.invoke("send-order-email",{body:{...orderData,order_id:orderNumber}});
+      }catch(emailError){
+        console.error("Email notification error:",emailError);
+      }
+    }
+
+    localStorage.removeItem("satyanshiCart");
+    $("cartItems").textContent="Order placed successfully!";
+    button.textContent="ORDER PLACED";
+    showMessage("message","Your order was placed successfully! Order ID: "+orderNumber,"#13733b");
+
+    const productText=orderProducts.map((p,i)=>
+      `${i+1}. ${p.product_name}\nWeight: ${p.weight||"Standard"}\nQuantity: ${p.quantity}\nUnit Price: ${money(p.price)}\nTotal: ${money(p.total)}`
+    ).join("\n\n");
+
+    const whatsappMessage=
+`🙏 SATYANSHI FOOD - ORDER CONFIRMATION
+
+🧾 Order Number: ${orderNumber}
+
+👤 Customer Name: ${name}
+📱 Mobile: ${mobile}
+📧 Email: ${email||"Not provided"}
+
+📍 DELIVERY ADDRESS
+${address}
+City: ${city}
+Pincode: ${pincode}${deliveryNote ? `\n📝 Special Note: ${deliveryNote}` : ""}
+
+🛒 ORDER DETAILS
+
+${productText}
+
+💰 BILL SUMMARY
+Subtotal: ${money(subtotalAmount)}
+Special Offer: -${money(specialDiscountAmount)}
+Coupon Discount: -${money(couponDiscountAmount)}
+Total Weight: ${formatWeight(totalWeightGrams)}
+Delivery Fee: ${deliveryFeeAmount === 0 ? "FREE" : money(deliveryFeeAmount)}
+
+Grand Total: ${money(finalTotal)}
+
+💵 Payment Method: Cash on Delivery
+📦 Order Status: Pending
+
+🙏 Thank you for choosing
+Godavari Traditional Foods!
+
+Powered by Sandeep ❤️`;
+
+    const whatsappURL="https://wa.me/917386426399?text="+encodeURIComponent(whatsappMessage);
+
+    const confirmBox = $("orderConfirmBox");
+    if(confirmBox){
+      $("confirmOrderId").textContent = orderNumber;
+      $("confirmWaBtn").href = whatsappURL;
+      confirmBox.style.display = "block";
+      confirmBox.scrollIntoView({ behavior: "smooth" });
+    }
+
+    setTimeout(()=>{
+      window.location.href=whatsappURL;
+    },1800);
+  }catch(error){
+    console.error("Order failed:",error);
+    if(couponReserved){
+      try{await client.rpc("release_coupon",{p_order_id:reserveOrderId});}
+      catch(releaseError){console.error("Coupon release failed:",releaseError);}
+    }
+    showMessage("message","Order failed: "+error.message,"#a52a2a");
+    button.disabled=false;
+    button.textContent="PLACE ORDER";
+  }
+});
+
+/* START */
+loadData();
+populateCustomerDetails();
+</script>
+</body>
+</html>

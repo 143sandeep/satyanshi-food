@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satyanshi Food | Admin Login</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  min-height:100vh;
+  font-family:Georgia,serif;
+  background:#fff4df;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+
+.login-container{
+  width:100%;
+  max-width:420px;
+  background:#fffaf0;
+  border:2px solid #e9b943;
+  border-radius:22px;
+  padding:35px 28px;
+  text-align:center;
+  box-shadow:0 12px 35px rgba(6,61,36,0.12);
+}
+
+.logo{
+  width:145px;
+  height:145px;
+  object-fit:contain;
+  display:block;
+  margin:0 auto 15px;
+  border-radius:12px;
+}
+
+h1{
+  color:#063d24;
+  font-size:27px;
+  margin-bottom:8px;
+}
+
+.subtitle{
+  color:#80652d;
+  font-size:14px;
+  margin-bottom:28px;
+}
+
+.form-group{
+  text-align:left;
+  margin-bottom:18px;
+}
+
+label{
+  display:block;
+  color:#063d24;
+  font-weight:bold;
+  margin-bottom:8px;
+  font-size:14px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:1px solid #d9bd78;
+  border-radius:10px;
+  background:#fffdf7;
+  font-family:Arial,sans-serif;
+  font-size:15px;
+  outline:none;
+}
+
+input:focus{
+  border-color:#145b32;
+  box-shadow:0 0 0 2px rgba(20,91,50,0.10);
+}
+
+.password-box{
+  position:relative;
+}
+
+.password-box input{
+  padding-right:75px;
+}
+
+.toggle-password{
+  position:absolute;
+  right:12px;
+  top:50%;
+  transform:translateY(-50%);
+  border:none;
+  background:none;
+  color:#145b32;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.login-btn{
+  width:100%;
+  padding:15px;
+  background:#063d24;
+  color:#fff4df;
+  border:2px solid #e9b943;
+  border-radius:10px;
+  font-family:Georgia,serif;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:8px;
+}
+
+.login-btn:hover{
+  background:#145b32;
+}
+
+.login-btn:disabled{
+  opacity:0.65;
+  cursor:not-allowed;
+}
+
+.message{
+  margin-top:16px;
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.footer{
+  margin-top:25px;
+  color:#80652d;
+  font-size:12px;
+}
+
+.back-link{
+  display:inline-block;
+  margin-top:18px;
+  color:#145b32;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:bold;
+}
+
+.back-link:hover{
+  text-decoration:underline;
+}
+
+@media(max-width:480px){
+  .login-container{
+    padding:28px 20px;
+  }
+
+  .logo{
+    width:125px;
+    height:125px;
+  }
+
+  h1{
+    font-size:24px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+  <img
+    class="logo"
+    src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+    alt="Satyanshi Food Company Logo"
+  >
+
+  <h1>Admin Login</h1>
+  <p class="subtitle">Satyanshi Food | Godavari Traditional Foods</p>
+
+  <form id="loginForm">
+
+    <div class="form-group">
+      <label for="email">Admin Email</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="Enter admin email"
+        required
+        autocomplete="username"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="password">Password</label>
+
+      <div class="password-box">
+        <input
+          type="password"
+          id="password"
+          placeholder="Enter password"
+          required
+          autocomplete="current-password"
+        >
+
+        <button
+          type="button"
+          class="toggle-password"
+          id="togglePassword"
+        >Show</button>
+      </div>
+    </div>
+
+    <button type="submit" class="login-btn" id="loginBtn">
+      Login
+    </button>
+
+    <p class="message" id="message"></p>
+
+  </form>
+
+  <a href="index.html" class="back-link">← Back to Home</a>
+
+  <div class="footer">
+    Powered by Sandeep ❤️
+  </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+  const loginForm = document.getElementById("loginForm");
+  const emailInput = document.getElementById("email");
+  const passwordInput = document.getElementById("password");
+  const loginBtn = document.getElementById("loginBtn");
+  const message = document.getElementById("message");
+  const togglePassword = document.getElementById("togglePassword");
+
+  // Show / Hide Password
+  togglePassword.addEventListener("click", function(){
+
+    if(passwordInput.type === "password"){
+      passwordInput.type = "text";
+      togglePassword.textContent = "Hide";
+    }else{
+      passwordInput.type = "password";
+      togglePassword.textContent = "Show";
+    }
+
+  });
+
+  // Admin Login
+  loginForm.addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if(!email || !password){
+      message.style.color = "#b00020";
+      message.textContent = "Please enter email and password.";
+      return;
+    }
+
+    const supabaseClient = window.supabaseClient;
+
+    if(!supabaseClient){
+      message.style.color = "#b00020";
+      message.textContent = "Supabase connection not found. Check supabase.js.";
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Logging in...";
+    message.textContent = "";
+
+    try{
+
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if(error){
+        throw error;
+      }
+
+      if(!data.session){
+        throw new Error("Login session not created.");
+      }
+
+      sessionStorage.setItem("adminLogin", "true");
+
+      message.style.color = "#145b32";
+      message.textContent = "Login successful. Opening dashboard...";
+
+      window.location.href = "admin-dashboard.html";
+
+    }catch(error){
+
+      message.style.color = "#b00020";
+      message.textContent = error.message || "Login failed.";
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Login";
+
+    }
+
+  });
+
+});
+</script>
+
+</body>
+</html>

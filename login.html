@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Customer Login | Satyanshi Food</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:Georgia,serif;
+background:#fff4df;
+color:#063d24;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+}
+
+.login-box{
+width:100%;
+max-width:420px;
+background:white;
+padding:35px 25px;
+border-radius:18px;
+border:2px solid #e9b943;
+box-shadow:0 8px 25px #0002;
+}
+
+.logo{
+text-align:center;
+margin-bottom:25px;
+}
+
+.logo img{
+width:130px;
+height:130px;
+object-fit:contain;
+display:block;
+margin:0 auto 12px;
+border-radius:12px;
+}
+
+.logo h1{
+font-size:29px;
+color:#063d24;
+}
+
+.logo p{
+font-size:13px;
+margin-top:8px;
+color:#9b711c;
+}
+
+h2{
+text-align:center;
+margin-bottom:25px;
+font-size:25px;
+}
+
+label{
+display:block;
+margin:14px 0 7px;
+font-weight:bold;
+}
+
+input{
+width:100%;
+padding:13px;
+border:1px solid #d7bd78;
+border-radius:8px;
+font-size:16px;
+outline:none;
+}
+
+input:focus{
+border:2px solid #145b32;
+}
+
+.login-btn{
+width:100%;
+padding:14px;
+margin-top:22px;
+background:#063d24;
+color:#f5d47a;
+border:2px solid #e9b943;
+border-radius:9px;
+font-size:17px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.login-btn:disabled{
+opacity:.6;
+cursor:not-allowed;
+}
+
+.links{
+text-align:center;
+margin-top:18px;
+line-height:2;
+}
+
+.links a{
+color:#145b32;
+font-weight:bold;
+text-decoration:none;
+}
+
+.links a:hover{
+color:#a87817;
+}
+
+#message{
+text-align:center;
+margin-top:15px;
+font-size:14px;
+font-weight:bold;
+overflow-wrap:anywhere;
+}
+
+footer{
+text-align:center;
+margin-top:25px;
+font-size:12px;
+color:#777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+<div class="logo">
+
+<img
+src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+alt="Satyanshi Food Logo">
+
+<h1>🌿 Satyanshi Food</h1>
+<p>Traditional Godavari Pickles & Sweets</p>
+
+</div>
+
+<h2>Customer Login</h2>
+
+<form id="loginForm">
+
+<label>Email Address</label>
+<input
+type="email"
+id="email"
+placeholder="Enter your email"
+required
+autocomplete="email">
+
+<label>Password</label>
+<input
+type="password"
+id="password"
+placeholder="Enter your password"
+required
+autocomplete="current-password">
+
+<button type="submit" class="login-btn" id="loginBtn">
+Login
+</button>
+
+</form>
+
+<div id="message"></div>
+
+<div class="links">
+
+<p>
+<a href="#" onclick="forgotPassword(event)">
+Forgot Password?
+</a>
+</p>
+
+<p>
+New Customer?
+<a href="register.html">Register Here</a>
+</p>
+
+<p>
+<a href="index.html">← Back to Home</a>
+</p>
+
+</div>
+
+<footer>
+Powered by Sandeep ❤️
+</footer>
+
+</div>
+
+<script>
+
+const ADMIN_EMAIL = "sandeepbalagam05@gmail.com";
+
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const message = document.getElementById("message");
+
+loginForm.addEventListener("submit", async function(event){
+
+event.preventDefault();
+
+const email = document.getElementById("email").value.trim().toLowerCase();
+const password = document.getElementById("password").value;
+
+if(typeof supabaseClient === "undefined"){
+
+message.style.color = "red";
+message.innerText = "Supabase connection not found. Check supabase.js";
+return;
+
+}
+
+loginBtn.disabled = true;
+loginBtn.innerText = "Please wait...";
+message.innerText = "";
+
+try{
+
+// 1. Supabase Authentication
+
+const {data, error} = await supabaseClient.auth.signInWithPassword({
+email: email,
+password: password
+});
+
+if(error) throw error;
+
+if(!data.user){
+throw new Error("Login failed. Please try again.");
+}
+
+// 2. Get account type from existing customer_profiles table
+
+const {data: profile, error: profileError} = await supabaseClient
+.from("customer_profiles")
+.select("account_type")
+.eq("id", data.user.id)
+.maybeSingle();
+
+if(profileError){
+throw new Error("Unable to verify account type: " + profileError.message);
+}
+
+if(!profile){
+await supabaseClient.auth.signOut();
+throw new Error("Customer profile not found. Please contact support.");
+}
+
+// 3. Admin / Customer separation
+
+let destination = "index.html";
+
+if(
+email === ADMIN_EMAIL &&
+profile.account_type === "admin"
+){
+
+destination = "index.html";
+
+}else{
+
+const params = new URLSearchParams(window.location.search);
+const next = params.get("next");
+
+if(
+next === "booking.html" ||
+sessionStorage.getItem("bookingAfterLogin") === "yes"
+){
+destination = "booking.html";
+}
+
+}
+
+// 4. Clear booking flag
+
+sessionStorage.removeItem("bookingAfterLogin");
+
+// 5. Success
+
+message.style.color = "green";
+
+if(destination === "admin.html"){
+message.innerText = "Admin login successful!";
+}else{
+message.innerText = "Customer login successful! Welcome.";
+}
+
+setTimeout(function(){
+window.location.replace(destination);
+}, 800);
+
+}catch(error){
+
+message.style.color = "red";
+message.innerText = error.message;
+
+loginBtn.disabled = false;
+loginBtn.innerText = "Login";
+
+}
+
+});
+
+// FORGOT PASSWORD
+
+async function forgotPassword(event){
+
+event.preventDefault();
+
+const email = document.getElementById("email").value.trim();
+
+if(!email){
+
+message.style.color = "red";
+message.innerText = "Please enter your registered email first.";
+return;
+
+}
+
+try{
+
+const {error} = await supabaseClient.auth.resetPasswordForEmail(email,{
+redirectTo: window.location.origin + "/reset-password.html"
+});
+
+if(error) throw error;
+
+message.style.color = "green";
+message.innerText = "Password reset email sent. Please check your inbox.";
+
+}catch(error){
+
+message.style.color = "red";
+message.innerText = error.message;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

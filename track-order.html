@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Track Order | Satyanshi Food</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    padding:20px;
+    background:#fff4df;
+    color:#49351f;
+    font-family:Georgia,serif;
+}
+
+.container{
+    max-width:480px;
+    margin:25px auto;
+    padding:25px;
+    background:#fffaf0;
+    border-radius:18px;
+    box-shadow:0 4px 18px #00000015;
+}
+
+.logo{text-align:center;margin-bottom:12px}
+
+.logo img{
+    width:125px;
+    height:125px;
+    object-fit:contain;
+}
+
+h2{text-align:center;color:#063d24}
+
+.subtitle{
+    text-align:center;
+    color:#80633d;
+    margin-bottom:25px;
+}
+
+label{
+    display:block;
+    margin:15px 0 7px;
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:13px;
+    border:1px solid #d6a52b;
+    border-radius:9px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    background:#063d24;
+    color:white;
+    border:0;
+    border-radius:9px;
+    font-size:17px;
+    cursor:pointer;
+}
+
+button:disabled{opacity:.6}
+
+#message{
+    text-align:center;
+    margin-top:15px;
+    color:#a32626;
+}
+
+.result{
+    display:none;
+    margin-top:22px;
+    padding:17px;
+    background:#fff4df;
+    border-radius:12px;
+}
+
+.detail{margin:12px 0;line-height:1.5}
+
+.status{
+    color:#063d24;
+    font-weight:bold;
+    font-size:20px;
+}
+
+.history{
+    margin-top:20px;
+    border-top:1px solid #dfc98e;
+    padding-top:15px;
+}
+
+.history-item{
+    border-left:3px solid #d6a52b;
+    padding:5px 0 12px 13px;
+    margin:12px 0;
+}
+
+.history-item strong{color:#063d24}
+
+.history-item small{
+    display:block;
+    margin-top:5px;
+    color:#80633d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">
+        <img
+        src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+        alt="Satyanshi Food Logo">
+    </div>
+
+    <h2>Track Your Order</h2>
+    <p class="subtitle">
+        Satyanshi Food - Traditional Homemade Foods
+    </p>
+
+    <label for="orderId">Order ID</label>
+    <input
+        type="text"
+        id="orderId"
+        placeholder="Example: SAT125">
+
+    <label for="mobile">Mobile Number</label>
+    <input
+        type="tel"
+        id="mobile"
+        placeholder="Enter registered mobile number"
+        maxlength="15">
+
+    <button id="trackBtn" onclick="trackOrder()">
+        Track My Order
+    </button>
+
+    <div id="message"></div>
+
+    <div class="result" id="result">
+
+        <h3>Order Details</h3>
+
+        <div class="detail">
+            <strong>Order ID:</strong>
+            <span id="displayOrderId"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Customer:</strong>
+            <span id="customerName"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Order Status:</strong>
+            <span class="status" id="orderStatus"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Total Amount:</strong>
+            ₹<span id="totalAmount"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Order Date:</strong>
+            <span id="orderDate"></span>
+        </div>
+
+        <div class="history">
+            <h3>Order Tracking History</h3>
+            <div id="historyList"></div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Load Supabase library first -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Load your existing Supabase configuration -->
+<script src="./supabase.js"></script>
+
+<script>
+
+async function trackOrder(){
+
+    const orderId =
+        document.getElementById("orderId").value.trim();
+
+    const mobile =
+        document.getElementById("mobile").value.trim();
+
+    const message = document.getElementById("message");
+    const result = document.getElementById("result");
+    const button = document.getElementById("trackBtn");
+
+    message.textContent = "";
+    result.style.display = "none";
+
+    if(!orderId || !mobile){
+        message.textContent =
+            "Please enter Order ID and mobile number.";
+        return;
+    }
+
+    // Use the client created by your existing supabase.js
+    const supabase = window.supabaseClient;
+
+    if(!supabase){
+        message.textContent =
+            "Supabase client not loaded. Check supabase.js configuration.";
+        console.error(
+            "window.supabaseClient is missing. Check your existing supabase.js."
+        );
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Checking...";
+
+    try{
+
+        const {data,error} = await supabase.rpc(
+            "get_order_tracking",
+            {
+                p_order_id: orderId,
+                p_mobile: mobile
+            }
+        );
+
+        if(error) throw error;
+
+        if(!data || !data.order){
+            message.textContent =
+                "Order not found. Check Order ID and mobile number.";
+            return;
+        }
+
+        const order = data.order;
+        const history = data.history || [];
+
+        document.getElementById("displayOrderId").textContent =
+            "SAT" + order.id;
+
+        document.getElementById("customerName").textContent =
+            order.customer_name || "Customer";
+
+        document.getElementById("orderStatus").textContent =
+            order.order_status || "Pending";
+
+        document.getElementById("totalAmount").textContent =
+            Number(order.total_amount || 0).toFixed(2);
+
+        document.getElementById("orderDate").textContent =
+            order.created_at
+            ? new Date(order.created_at).toLocaleString("en-IN")
+            : "-";
+
+        const historyList =
+            document.getElementById("historyList");
+
+        historyList.replaceChildren();
+
+        if(history.length === 0){
+
+            const p = document.createElement("p");
+            p.textContent = "No status updates recorded yet.";
+            historyList.appendChild(p);
+
+        }else{
+
+            history.forEach(item => {
+
+                const div = document.createElement("div");
+                div.className = "history-item";
+
+                const title = document.createElement("strong");
+
+                title.textContent =
+                    (item.previous_order_status || "Order placed")
+                    + " → " +
+                    (item.order_status || "");
+
+                const date = document.createElement("small");
+
+                date.textContent = item.tracked_at
+                    ? new Date(item.tracked_at).toLocaleString("en-IN")
+                    : "";
+
+                div.appendChild(title);
+                div.appendChild(date);
+                historyList.appendChild(div);
+            });
+        }
+
+        result.style.display = "block";
+
+    }catch(error){
+
+        console.error("Tracking error:",error);
+
+        message.textContent =
+            "Tracking failed: " + (error.message || "Please try again.");
+
+    }finally{
+
+        button.disabled = false;
+        button.textContent = "Track My Order";
+    }
+}
+
+</script>
+
+</body>
+</html>

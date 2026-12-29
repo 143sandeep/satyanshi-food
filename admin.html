@@ -1,0 +1,258 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satyanshi Food - Admin Products</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:18px;
+ font-family:Arial,sans-serif;
+ background:#e9f2e8;color:#26382b
+}
+.container{
+ max-width:700px;margin:auto;background:white;
+ padding:20px;border-radius:15px;
+ box-shadow:0 5px 20px #0001
+}
+h2{text-align:center;color:#245c38}
+h3{color:#245c38;border-bottom:2px solid #d6a64f;padding-bottom:8px}
+input,textarea,select{
+ width:100%;padding:12px;margin:7px 0;
+ border:1px solid #c9d8ca;border-radius:8px;
+ font-size:15px
+}
+button{
+ width:100%;padding:13px;margin:6px 0;
+ border:0;border-radius:8px;
+ background:#245c38;color:white;font-weight:bold
+}
+.secondary{background:#d6a64f;color:#26382b}
+.delete{background:#b83232}
+.product{
+ border:1px solid #d6a64f;background:#f8fbf7;
+ padding:13px;margin:12px 0;border-radius:10px
+}
+.product img{width:85px;height:85px;object-fit:cover;border-radius:8px}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+small{color:#666}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>🌿 Satyanshi Food</h2>
+<p style="text-align:center">Admin Product Management</p>
+
+<h3 id="formTitle">Create New Product</h3>
+
+<input type="hidden" id="productId">
+
+<label>Product Name</label>
+<input id="name" placeholder="Enter product name">
+
+<label>Category</label>
+<select id="category">
+<option value="">Select Category</option>
+<option>Pickles</option>
+<option>Sweets</option>
+<option>Snacks</option>
+<option>Others</option>
+</select>
+
+<label>Description</label>
+<textarea id="description" placeholder="Product description"></textarea>
+
+<label>Product Image URL</label>
+<input id="image_url" placeholder="Image URL">
+
+<label>Stock Quantity</label>
+<input id="stock" type="number" min="0" value="0">
+
+<h3>Weight Wise Prices</h3>
+<label>250g Price</label>
+<input id="price_250g" type="number" min="0" step="0.01">
+
+<label>500g Price</label>
+<input id="price_500g" type="number" min="0" step="0.01">
+
+<label>1kg Price</label>
+<input id="price_1kg" type="number" min="0" step="0.01">
+
+<label>5kg Price</label>
+<input id="price_5kg" type="number" min="0" step="0.01">
+
+<label>Default Price</label>
+<input id="price" type="number" min="0" step="0.01">
+
+<button onclick="saveProduct()">Save Product</button>
+<button class="secondary" onclick="clearForm()">Clear Form</button>
+
+<h3>Existing Products</h3>
+<div id="products">Loading products...</div>
+
+</div>
+
+<script>
+const db = window.supabaseClient || supabaseClient;
+
+const fields = [
+ "name","category","description","image_url","stock",
+ "price_250g","price_500g","price_1kg","price_5kg","price"
+];
+
+function getVal(id){
+ return document.getElementById(id).value.trim();
+}
+
+function setVal(id,value){
+ document.getElementById(id).value = value ?? "";
+}
+
+function clearForm(){
+ document.getElementById("productId").value="";
+ fields.forEach(id=>setVal(id,""));
+ setVal("stock","0");
+ document.getElementById("formTitle").textContent="Create New Product";
+}
+
+async function loadProducts(){
+ const box=document.getElementById("products");
+
+ if(!db){
+ box.textContent="Supabase connection not found. Check supabase.js";
+ return;
+ }
+
+ const {data,error}=await db.from("products").select("*").order("id");
+
+ if(error){
+ box.textContent="Error: "+error.message;
+ return;
+ }
+
+ box.innerHTML="";
+
+ if(!data || data.length===0){
+ box.textContent="No products available.";
+ return;
+ }
+
+ data.forEach(p=>{
+ const card=document.createElement("div");
+ card.className="product";
+
+ const name=document.createElement("b");
+ name.textContent=p.product_name || p["product name"] || "Product";
+
+ const details=document.createElement("p");
+ details.textContent="Price: ₹"+(p.price??0)+" | Stock: "+(p.stock??0);
+
+ const edit=document.createElement("button");
+ edit.textContent="Edit";
+ edit.onclick=()=>editProduct(p);
+
+ const del=document.createElement("button");
+ del.textContent="Delete";
+ del.className="delete";
+ del.onclick=()=>deleteProduct(p.id);
+
+ const actions=document.createElement("div");
+ actions.className="actions";
+ actions.append(edit,del);
+
+ card.append(name,details,actions);
+ box.appendChild(card);
+ });
+}
+
+function editProduct(p){
+ setVal("productId",p.id);
+ setVal("name",p.product_name || p["product name"]);
+ setVal("category",p.category);
+ setVal("description",p.description);
+ setVal("image_url",p.image_url);
+ setVal("stock",p.stock);
+ setVal("price",p.price);
+ setVal("price_250g",p.price_250g);
+ setVal("price_500g",p.price_500g);
+ setVal("price_1kg",p.price_1kg);
+ setVal("price_5kg",p.price_5kg);
+
+ document.getElementById("formTitle").textContent="Update Product";
+ window.scrollTo(0,0);
+}
+
+async function saveProduct(){
+ if(!db){
+ alert("Supabase connection not found");
+ return;
+ }
+
+ const name=getVal("name");
+ if(!name){
+ alert("Please enter product name");
+ return;
+ }
+
+ const product={
+ category:getVal("category"),
+ description:getVal("description"),
+ image_url:getVal("image_url"),
+ stock:Number(getVal("stock")||0),
+ price:Number(getVal("price")||0)
+ };
+
+ product.price_250g=getVal("price_250g")===""?null:Number(getVal("price_250g"));
+ product.price_500g=getVal("price_500g")===""?null:Number(getVal("price_500g"));
+ product.price_1kg=getVal("price_1kg")===""?null:Number(getVal("price_1kg"));
+ product.price_5kg=getVal("price_5kg")===""?null:Number(getVal("price_5kg"));
+
+ // Change this key if your actual database column has a different name.
+ product.product_name=name;
+
+ const id=getVal("productId");
+
+ let result;
+ if(id){
+ result=await db.from("products").update(product).eq("id",id);
+ }else{
+ result=await db.from("products").insert(product);
+ }
+
+ if(result.error){
+ alert("Save failed: "+result.error.message);
+ return;
+ }
+
+ alert(id?"Product updated successfully!":"Product created successfully!");
+ clearForm();
+ loadProducts();
+}
+
+async function deleteProduct(id){
+ if(!confirm("Are you sure you want to delete this product?"))return;
+
+ const {error}=await db.from("products").delete().eq("id",id);
+
+ if(error){
+ alert("Delete failed: "+error.message);
+ return;
+ }
+
+ alert("Product deleted successfully");
+ loadProducts();
+}
+
+loadProducts();
+</script>
+</body>
+</html>

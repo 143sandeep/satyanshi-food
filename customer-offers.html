@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Satyanshi Food - Offers & Coupons</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase.js"></script>
+
+<style>
+*{
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+}
+
+body{
+ font-family:Georgia,serif;
+ background:#fff4df;
+ color:#063d24;
+ min-height:100vh;
+}
+
+header{
+ background:linear-gradient(135deg,#063d24,#12652c);
+ color:#ffe6a0;
+ text-align:center;
+ padding:30px 15px;
+ border-bottom:4px solid #d9ad43;
+}
+
+header h1{
+ font-size:28px;
+}
+
+header p{
+ margin-top:10px;
+}
+
+.container{
+ max-width:850px;
+ margin:25px auto;
+ padding:0 15px;
+}
+
+.section-title{
+ text-align:center;
+ margin:30px 0 20px;
+ color:#063d24;
+}
+
+.offer{
+ background:white;
+ border:2px solid #e5bd50;
+ border-radius:16px;
+ padding:22px;
+ margin-bottom:20px;
+ box-shadow:0 5px 15px #00000012;
+}
+
+.offer h2{
+ color:#08703b;
+ margin:13px 0;
+ font-size:22px;
+ overflow-wrap:anywhere;
+}
+
+.discount{
+ color:#a66a00;
+ font-size:27px;
+ font-weight:bold;
+ margin:12px 0;
+}
+
+.status{
+ display:inline-block;
+ background:#e5f5e8;
+ color:#08703b;
+ padding:7px 13px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+}
+
+.validity{
+ margin-top:15px;
+ padding-top:12px;
+ border-top:1px solid #eee0bd;
+ color:#666;
+ font-size:14px;
+ line-height:1.8;
+}
+
+.coupon-code{
+ background:#fff4df;
+ border:2px dashed #c99b35;
+ border-radius:9px;
+ padding:12px;
+ text-align:center;
+ font-size:21px;
+ font-weight:bold;
+ letter-spacing:2px;
+ color:#063d24;
+ margin:12px 0;
+ overflow-wrap:anywhere;
+}
+
+.message{
+ text-align:center;
+ background:white;
+ padding:25px;
+ border-radius:12px;
+ margin-top:15px;
+ line-height:1.7;
+}
+
+.retry{
+ background:#0a512b;
+ color:#ffe6a0;
+ padding:12px 25px;
+ border:0;
+ border-radius:8px;
+ margin-top:15px;
+ font-size:15px;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#876b32;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎉 SATYANSHI FOOD</h1>
+<p>Godavari Traditional Foods</p>
+<p>Special Offers & Coupons</p>
+</header>
+
+<div class="container">
+
+<h2 class="section-title">🎁 Special Offers</h2>
+
+<div id="offersList">
+<div class="message">Loading offers...</div>
+</div>
+
+<h2 class="section-title">🎟️ Special Coupons</h2>
+
+<div id="couponsList">
+<div class="message">Loading coupons...</div>
+</div>
+
+</div>
+
+<footer>
+Powered by Sandeep ❤️
+</footer>
+
+<script>
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+function formatDate(value){
+ if(!value) return "Not specified";
+ return new Date(value).toLocaleDateString("en-IN");
+}
+
+function isCurrentlyValid(item){
+ const now = new Date();
+
+ const start = item.start_date ?
+  new Date(item.start_date) : null;
+
+ const end = item.end_date ?
+  new Date(item.end_date) : null;
+
+ return (!start || start <= now) &&
+        (!end || end >= now);
+}
+
+function discountText(item){
+ return item.discount_type === "percentage"
+  ? Number(item.discount_value) + "% OFF"
+  : "₹" + Number(item.discount_value) + " OFF";
+}
+
+
+// LOAD OFFERS
+
+async function loadOffers(){
+
+ const box = document.getElementById("offersList");
+
+ try{
+
+  const db = window.supabaseClient;
+
+  if(!db){
+   throw new Error("Supabase connection not available.");
+  }
+
+  const {data,error} = await db
+   .from("offers")
+   .select("*")
+   .eq("is_active",true)
+   .order("created_at",{ascending:false});
+
+  if(error) throw error;
+
+  const active = (data || []).filter(isCurrentlyValid);
+
+  if(active.length === 0){
+   box.innerHTML =
+    '<div class="message">No active offers available currently.</div>';
+   return;
+  }
+
+  box.innerHTML = active.map(o=>`
+
+   <div class="offer">
+
+    <span class="status">ACTIVE OFFER</span>
+
+    <h2>${escapeHTML(o.offer_name)}</h2>
+
+    <div class="discount">
+     ${escapeHTML(discountText(o))}
+    </div>
+
+    <p>Enjoy special discounts on Satyanshi Food products.</p>
+
+    <div class="validity">
+     <b>Valid From:</b> ${formatDate(o.start_date)}<br>
+     <b>Valid Until:</b> ${formatDate(o.end_date)}
+    </div>
+
+   </div>
+
+  `).join("");
+
+ }catch(error){
+
+  console.error("Offers error:",error);
+
+  box.innerHTML =
+   '<div class="message">Offers loading failed: '+
+   escapeHTML(error.message)+'</div>';
+
+ }
+
+}
+
+
+// LOAD COUPONS
+
+async function loadCoupons(){
+
+ const box = document.getElementById("couponsList");
+
+ try{
+
+  const db = window.supabaseClient;
+
+  if(!db){
+   throw new Error("Supabase connection not available.");
+  }
+
+  const {data,error} = await db
+   .from("coupons")
+   .select("*")
+   .eq("is_active",true)
+   .order("created_at",{ascending:false});
+
+  if(error) throw error;
+
+  const active = (data || []).filter(isCurrentlyValid);
+
+  if(active.length === 0){
+   box.innerHTML =
+    '<div class="message">No active coupons available currently.</div>';
+   return;
+  }
+
+  box.innerHTML = active.map(c=>`
+
+   <div class="offer">
+
+    <span class="status">ACTIVE COUPON</span>
+
+    <div class="coupon-code">
+     ${escapeHTML(c.coupon_code)}
+    </div>
+
+    <div class="discount">
+     ${escapeHTML(discountText(c))}
+    </div>
+
+    <div class="validity">
+     <b>Minimum Order:</b> ₹${Number(c.minimum_order || 0)}<br>
+     <b>Valid From:</b> ${formatDate(c.start_date)}<br>
+     <b>Valid Until:</b> ${formatDate(c.end_date)}
+    </div>
+
+   </div>
+
+  `).join("");
+
+ }catch(error){
+
+  console.error("Coupons error:",error);
+
+  box.innerHTML =
+   '<div class="message">Coupons loading failed: '+
+   escapeHTML(error.message)+'</div>';
+
+ }
+
+}
+
+
+// PAGE INITIALIZATION
+
+async function initializePage(){
+
+ await Promise.all([
+  loadOffers(),
+  loadCoupons()
+ ]);
+
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>
+

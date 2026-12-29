@@ -1,0 +1,454 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satyanshi Food | Premium Products</title>
+
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:Georgia,serif;
+  background:#fff8e7;
+  color:#123b1b;
+}
+
+header{
+  background:linear-gradient(135deg,#032d19,#12652c);
+  color:#ffe6a0;
+  text-align:center;
+  padding:30px 15px;
+  border-bottom:4px solid #c49a35;
+}
+
+header h1{
+  font-size:30px;
+  margin-bottom:8px;
+}
+
+header p{color:#fff1c5}
+
+nav{
+  background:#063b19;
+  padding:14px 8px;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+nav a{
+  color:#ffe6a0;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+nav a:hover{color:white}
+
+.hero{
+  text-align:center;
+  padding:35px 15px 20px;
+}
+
+.hero h2{
+  font-size:29px;
+  color:#063b19;
+  margin-bottom:10px;
+}
+
+.hero p{
+  color:#80652a;
+  line-height:1.6;
+}
+
+.products{
+  max-width:1150px;
+  margin:auto;
+  padding:20px 15px 40px;
+}
+
+.section-title{
+  text-align:center;
+  font-size:26px;
+  color:#063b19;
+  margin:20px 0 25px;
+}
+
+.section-title span{color:#b58a26}
+
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:22px;
+}
+
+.product-card{
+  background:linear-gradient(145deg,#fffdf7,#f5e8c9);
+  border:1px solid #c49a35;
+  border-radius:17px;
+  padding:15px;
+  text-align:center;
+  box-shadow:0 6px 18px rgba(6,59,25,.13);
+  transition:transform .2s,box-shadow .2s;
+  overflow:hidden;
+}
+
+.product-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 10px 25px rgba(6,59,25,.2);
+}
+
+.product-card img{
+  width:100%;
+  height:210px;
+  object-fit:cover;
+  border-radius:12px;
+  border:1px solid #d6bd79;
+  background:#eee2c5;
+}
+
+.product-card h3{
+  color:#063b19;
+  font-size:21px;
+  margin:15px 0 10px;
+}
+
+.product-card p{
+  margin:8px 0;
+  color:#555;
+  line-height:1.5;
+}
+
+.product-price{
+  color:#9a741a!important;
+  font-size:25px;
+  font-weight:bold;
+  margin:12px 0;
+}
+
+.product-card select{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:1px solid #c49a35;
+  border-radius:8px;
+  background:white;
+  color:#123b1b;
+  font-size:15px;
+}
+
+.product-card button{
+  width:100%;
+  padding:13px;
+  background:linear-gradient(135deg,#b58a26,#f3d77c);
+  color:#123b1b;
+  border:1px solid #9a741a;
+  border-radius:9px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.product-card button:active{
+  transform:scale(.97);
+}
+
+#productsList{
+  min-height:80px;
+}
+
+.loading{
+  grid-column:1/-1;
+  text-align:center;
+  padding:25px;
+  color:#80652a;
+}
+
+.sweets-section{margin-top:45px}
+
+footer{
+  background:#063b19;
+  color:#ffe6a0;
+  text-align:center;
+  padding:25px 12px;
+  margin-top:35px;
+  border-top:4px solid #c49a35;
+}
+
+footer p{margin-top:8px}
+
+@media(max-width:550px){
+  .hero h2{font-size:24px}
+  .products{padding:15px 10px 30px}
+  .product-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+  }
+  .product-card{padding:10px}
+  .product-card img{height:145px}
+  .product-card h3{font-size:17px}
+  .product-card p{font-size:13px}
+  .product-price{font-size:21px}
+  .product-card button{font-size:14px;padding:11px 5px}
+  .product-card select{font-size:13px;padding:9px 5px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌿 Satyanshi Food</h1>
+  <p>Authentic Godavari Traditional Foods</p>
+</header>
+
+<nav>
+  <a href="index.html">Home</a>
+  <a href="products.html">Products</a>
+  <a href="register.html">Register</a>
+  <a href="login.html">Login</a>
+  <a href="cart.html">Cart 🛒</a>
+</nav>
+
+<section class="hero">
+  <h2>Our Premium Collection</h2>
+  <p>Traditional Godavari Taste, Made with Love ❤️</p>
+</section>
+
+<main class="products">
+
+  <h2 class="section-title">
+    <span>✦</span> Traditional Pickles <span>✦</span>
+  </h2>
+
+  <div class="product-grid" id="productsList">
+    <p class="loading">Loading products...</p>
+  </div>
+
+  <section class="sweets-section">
+    <h2 class="section-title">
+      <span>✦</span> Traditional Sweets <span>✦</span>
+    </h2>
+
+    <div class="product-grid">
+
+      <div class="product-card">
+        <img
+          src="https://images.unsplash.com/photo-1605197788044-5c1c7c5b1d8c?w=500"
+          alt="Laddu">
+
+        <h3>Laddu</h3>
+        <p>Traditional Godavari Sweet</p>
+        <p class="product-price">₹149</p>
+        <p>500g</p>
+
+        <button onclick="addToCart('Laddu',149,'500g')">
+          Add to Cart
+        </button>
+      </div>
+
+      <div class="product-card">
+        <img
+          src="https://images.unsplash.com/photo-1601303516534-4a58b1e8d7e8?w=500"
+          alt="Ariselu">
+
+        <h3>Ariselu</h3>
+        <p>Traditional Godavari Sweet</p>
+        <p class="product-price">₹199</p>
+        <p>500g</p>
+
+        <button onclick="addToCart('Ariselu',199,'500g')">
+          Add to Cart
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <h3>Satyanshi Food</h3>
+  <p>Authentic Godavari Taste ❤️</p>
+  <p>Powered by Sandeep ❤️</p>
+</footer>
+
+<script>
+
+async function loadProducts(){
+
+  const container=document.getElementById("productsList");
+
+  container.innerHTML='<p class="loading">Loading products...</p>';
+
+  try{
+
+    const {data,error}=await supabaseClient
+      .from("products")
+      .select("*")
+      .eq("is_active",true)
+      .order("id",{ascending:true});
+
+    console.log("Products:",data);
+    console.log("Error:",error);
+
+    if(error){
+      container.innerHTML="";
+      const message=document.createElement("p");
+      message.className="loading";
+      message.textContent="Error loading products: "+error.message;
+      container.appendChild(message);
+      return;
+    }
+
+    container.innerHTML="";
+
+    if(!data || data.length===0){
+      container.innerHTML='<p class="loading">No active products available.</p>';
+      return;
+    }
+
+    data.forEach(product=>{
+
+      const card=document.createElement("div");
+      card.className="product-card";
+
+      const image=document.createElement("img");
+      image.src=product.image_url ||
+        "https://via.placeholder.com/300x220?text=Satyanshi+Food";
+      image.alt=product.product_name || "Food product";
+
+      image.onerror=function(){
+        this.src="https://via.placeholder.com/300x220?text=Food+Product";
+      };
+
+      const name=document.createElement("h3");
+      name.textContent=product.product_name;
+
+      const category=document.createElement("p");
+      category.textContent=product.category || "Traditional Food";
+
+      const description=document.createElement("p");
+      description.textContent=product.description || "";
+
+      const weightSelect=document.createElement("select");
+
+      const weights=[
+        {label:"250g",price:product.price_250g},
+        {label:"500g",price:product.price_500g},
+        {label:"1kg",price:product.price_1kg},
+        {label:"5kg",price:product.price_5kg}
+      ].filter(item=>
+        item.price!==null &&
+        item.price!==undefined &&
+        item.price!==""
+      );
+
+      if(weights.length===0){
+        weights.push({
+          label:"500g",
+          price:product.price
+        });
+      }
+
+      weights.forEach(item=>{
+        const option=document.createElement("option");
+        option.value=item.price;
+        option.textContent=item.label+" - ₹"+item.price;
+        option.dataset.weight=item.label;
+        weightSelect.appendChild(option);
+      });
+
+      const price=document.createElement("p");
+      price.className="product-price";
+
+      function updatePrice(){
+        price.textContent="₹"+weightSelect.value;
+      }
+
+      weightSelect.addEventListener("change",updatePrice);
+      updatePrice();
+
+      const button=document.createElement("button");
+      button.textContent="Add to Cart";
+
+      button.onclick=function(){
+
+        const selected=
+          weightSelect.options[weightSelect.selectedIndex];
+
+        addToCart(
+          product.product_name,
+          Number(weightSelect.value),
+          selected.dataset.weight
+        );
+
+      };
+
+      card.append(
+        image,
+        name,
+        category,
+        description,
+        weightSelect,
+        price,
+        button
+      );
+
+      container.appendChild(card);
+
+    });
+
+  }catch(err){
+
+    console.error("Product Error:",err);
+    container.innerHTML="Unable to load products: "+err.message;
+
+  }
+}
+
+function addToCart(name,price,weight="500g"){
+
+  let cart=JSON.parse(
+    localStorage.getItem("satyanshiCart") || "[]"
+  );
+
+  const existing=cart.find(item=>
+    item.name===name && item.weight===weight
+  );
+
+  if(existing){
+    existing.quantity=(existing.quantity || 1)+1;
+  }else{
+    cart.push({
+      name:name,
+      price:Number(price),
+      weight:weight,
+      quantity:1
+    });
+  }
+
+  localStorage.setItem(
+    "satyanshiCart",
+    JSON.stringify(cart)
+  );
+
+  alert(name+" ("+weight+") added to cart!");
+
+}
+
+loadProducts();
+
+</script>
+
+</body>
+</html>
+

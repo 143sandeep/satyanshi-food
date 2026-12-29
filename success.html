@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Successful | Satyanshi Food</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #fff1d5;
+  color: #063d24;
+  font-family: Georgia, serif;
+}
+
+.success-container {
+  max-width: 520px;
+  margin: 45px auto;
+  padding: 30px 20px;
+  background: #fffaf0;
+  border: 2px solid #c9a23f;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 5px 20px #0002;
+}
+
+.success-icon {
+  font-size: 65px;
+  color: #12613a;
+}
+
+.success-container h2 {
+  color: #063d24;
+}
+
+.order-details {
+  background: #fff1d5;
+  border: 1px solid #c9a23f;
+  border-radius: 10px;
+  padding: 15px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+.home-btn {
+  display: inline-block;
+  background: #063d24;
+  color: #f5d47a;
+  padding: 13px 25px;
+  border: 2px solid #c9a23f;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+header, footer {
+  background: #063d24;
+  color: #f5d47a;
+  text-align: center;
+  padding: 22px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🌿 Satyanshi Food</h1>
+  <p>Authentic Godavari Taste</p>
+</header>
+
+<div class="success-container">
+
+  <div class="success-icon">✓</div>
+
+  <h2>Order Placed Successfully!</h2>
+
+  <p>Thank you for choosing Satyanshi Food ❤️</p>
+
+  <div class="order-details">
+
+    <h3>Order Details</h3>
+
+    <p><b>Order ID:</b> <span id="orderId"></span></p>
+
+    <p><b>Customer:</b> <span id="customerName"></span></p>
+
+    <p><b>Mobile:</b> <span id="mobile"></span></p>
+
+    <div id="orderItems"></div>
+
+    <h3 id="totalAmount"></h3>
+
+  </div>
+
+  <p>We appreciate your order!</p>
+
+  <a href="index.html" class="home-btn">
+    Continue Shopping
+  </a>
+
+</div>
+
+<footer>
+  <p>Powered by Sandeep ❤️</p>
+</footer>
+
+<script>
+
+let orders = JSON.parse(
+  localStorage.getItem("satyanshiOrders") || "[]"
+);
+
+let order = orders.length
+  ? orders[orders.length - 1]
+  : null;
+
+if (order) {
+
+  document.getElementById("orderId").textContent =
+    order.orderId;
+
+  document.getElementById("customerName").textContent =
+    order.customerName;
+
+  document.getElementById("mobile").textContent =
+    order.mobile;
+
+  let total = 0;
+  let itemsHTML = "<h3>Products</h3>";
+
+  order.items.forEach(item => {
+
+    let quantity = Number(item.quantity) || 1;
+    let subtotal = Number(item.price) * quantity;
+
+    total += subtotal;
+
+    itemsHTML += `
+      <p>${item.name} × ${quantity} - ₹${subtotal}</p>
+    `;
+
+  });
+
+  document.getElementById("orderItems").innerHTML =
+    itemsHTML;
+
+  document.getElementById("totalAmount").textContent =
+    "Total Amount: ₹" + total;
+
+} else {
+
+  document.querySelector(".success-container").innerHTML =
+    "<h2>No recent order found!</h2><a href='index.html'>Go Home</a>";
+
+}
+
+</script>
+
+</body>
+</html>

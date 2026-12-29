@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="google-site-verification" content="mq84S7fBozu9iCnlGKsuxIbSVb71grNTsV6rwq_OiPk" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satyanshi Food | Godavari Traditional Foods</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --cream:#fff4df;
+      --light:#fffaf0;
+      --gold:#d6a52b;
+      --gold-light:#f5d47a;
+      --gold-dark:#9a6b12;
+      --brown:#49351f;
+      --text:#59452e;
+    }
+    body{font-family:Georgia,serif;background:var(--cream);color:var(--brown);padding-bottom:80px}
+    header{
+      background:linear-gradient(135deg,#f8df9c,#fffaf0,#f5d47a);
+      padding:14px 4%;display:flex;align-items:center;
+      justify-content:space-between;flex-wrap:wrap;gap:15px;
+      box-shadow:0 5px 18px #75551d30;border-bottom:3px solid var(--gold-dark)
+    }
+    .logo-area{display:flex;align-items:center;gap:14px}
+    .logo-area img{width:115px;height:115px;object-fit:contain;border-radius:12px;background:#fffaf0}
+    .logo-area h2{font-size:25px;color:#573b12}
+    .logo-area p{font-size:13px;color:#654719;margin-top:5px}
+    nav{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+    nav a{color:#49351f;text-decoration:none;font-family:Georgia,serif;font-size:14px;font-weight:bold;padding:6px 4px}
+    nav a:hover{color:#9a6b12}
+    .nav-btn,.nav-select{
+      background:#fffaf0;color:#573b12;border:1px solid var(--gold-dark);
+      padding:7px 13px;border-radius:20px;font-family:Georgia,serif;
+      font-size:13px;font-weight:bold;cursor:pointer;
+    }
+    .nav-btn:hover,.nav-select:hover{background:var(--gold-light)}
+    #adminBtn,#superiorBtn,#logoutBtn,#adminPendingBtn{display:none}
+    #adminBtn.visible,#superiorBtn.visible,#adminPendingBtn.visible{display:inline-block}
+    #logoutBtn{
+      background:#fffaf0;color:#b00020;border:1px solid #b00020;
+      padding:7px 14px;border-radius:20px;font-family:Georgia,serif;
+      font-size:13px;font-weight:bold;cursor:pointer;
+    }
+    .top-cart-btn{
+      background:linear-gradient(135deg,#9a6b12,#573b12);color:#fffaf0;
+      border:2px solid var(--gold-light);padding:7px 15px;border-radius:25px;
+      font-family:Georgia,serif;font-size:13px;font-weight:bold;cursor:pointer;
+      display:inline-flex;align-items:center;gap:6px;
+    }
+    .hero{
+      text-align:center;padding:70px 15px;
+      background:linear-gradient(#f3d78acc,#f3d78acc),
+      url('https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1400&q=80') center/cover;
+      border-bottom:4px solid var(--gold)
+    }
+    .hero h1{font-size:40px;color:#573b12;margin-bottom:15px}
+    .hero p{font-size:18px;margin-bottom:25px;color:#49351f}
+    .main-btn{
+      display:inline-block;background:linear-gradient(135deg,#f5d47a,#d6a52b);
+      color:#49351f;padding:13px 27px;border-radius:30px;text-decoration:none;
+      font-weight:bold;border:1px solid var(--gold-dark);cursor:pointer;
+      font-family:Georgia,serif;box-shadow:0 4px 10px #79551a30
+    }
+    section{padding:28px 4%}
+    .section-title{text-align:center;font-size:24px;color:var(--gold-dark);margin-bottom:18px}
+    #products{display:none}
+    #products.show-products{display:block}
+    .categories{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+    .categories button{
+      background:#fffaf0;color:#654719;border:1px solid var(--gold);
+      padding:9px 18px;border-radius:25px;cursor:pointer;
+      font-family:Georgia,serif;font-weight:bold;font-size:13px
+    }
+    .categories button.active,.categories button:hover{
+      background:linear-gradient(135deg,#f5d47a,#d6a52b);color:#49351f
+    }
+    .product-tools{max-width:650px;margin:0 auto 20px;display:flex;gap:10px;flex-wrap:wrap}
+    .product-tools input,.product-tools select{
+      flex:1;min-width:160px;padding:10px;border:1px solid #d6b96e;
+      border-radius:9px;background:#fffaf0;font-family:Georgia,serif;font-size:14px
+    }
+    .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+    .product-card{
+      background:#fffaf0;border:1px solid #dfb64e;border-radius:12px;
+      overflow:hidden;box-shadow:0 4px 12px #79551a18;transition:.2s
+    }
+    .product-card:hover{transform:translateY(-4px)}
+    .product-card img{width:100%;height:140px;object-fit:cover;background:#f5e8cf}
+    .product-info{padding:10px}
+    .product-info h3{font-size:15px;margin-bottom:4px;color:#79551a;line-height:1.3}
+    .product-info p{font-size:12px;margin:4px 0;line-height:1.35}
+    .product-info select,.product-info input{
+      width:100%;padding:6px 8px;margin:4px 0;border:1px solid #d6b96e;
+      border-radius:6px;background:white;font-family:Georgia,serif;font-size:12px
+    }
+    .product-info button{
+      width:100%;padding:8px;margin-top:4px;background:linear-gradient(135deg,#f5d47a,#d6a52b);
+      color:#49351f;border:1px solid var(--gold-dark);border-radius:20px;
+      cursor:pointer;font-family:Georgia,serif;font-weight:bold;font-size:12px
+    }
+    .product-info button:disabled{background:#999;cursor:not-allowed}
+    .stock-text{color:#79551a;font-weight:bold}
+    .out-stock{color:#b00020;font-weight:bold}
+    .about-box{
+      max-width:850px;margin:auto;text-align:center;line-height:1.8;font-size:16px;
+      background:#fffaf0;padding:24px;border:1px solid var(--gold);border-radius:15px
+    }
+    .stats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;text-align:center}
+    .stat-card{background:#fffaf0;border:1px solid var(--gold);border-radius:14px;padding:18px;min-width:140px}
+    .stat-card strong{display:block;font-size:25px;color:var(--gold-dark);margin-bottom:4px}
+    .review-grid{
+      display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;
+      gap:14px !important;padding:8px 4px 16px !important;
+      scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+    }
+    .review-card{
+      flex:0 0 280px !important;max-width:85vw !important;scroll-snap-align:start;
+      background:#fffaf0;border:1px solid var(--gold);border-radius:13px;
+      padding:18px;line-height:1.6;min-width:0;box-shadow:0 4px 12px #79551a18
+    }
+    .review-grid::-webkit-scrollbar{height:6px}
+    .review-grid::-webkit-scrollbar-track{background:#f5e8cf;border-radius:10px}
+    .review-grid::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+    .review-stars{color:#f5a623 !important;font-size:18px;letter-spacing:2px;margin:4px 0 8px}
+    #reviewRating{color:#f5a623 !important;font-weight:bold;font-size:16px}
+    #reviewRating option{color:#f5a623;background:#fffaf0;font-weight:bold}
+    .review-form{
+      max-width:500px;margin:25px auto;background:#fffaf0;padding:22px;
+      border:1px solid var(--gold);border-radius:15px
+    }
+    .review-form input,.review-form textarea,.review-form select{
+      width:100%;padding:11px;margin:7px 0;border:1px solid #c6ad72;
+      border-radius:7px;font-family:Georgia,serif
+    }
+    .review-form button{
+      width:100%;padding:12px;background:#d6a52b;color:#49351f;
+      border:1px solid var(--gold-dark);border-radius:25px;cursor:pointer;font-weight:bold
+    }
+    .contact-box{
+      text-align:center;background:linear-gradient(135deg,#f5d47a,#d6a52b);
+      color:#49351f;border:1px solid var(--gold-dark);border-radius:18px;padding:28px
+    }
+    .contact-box h2{color:#573b12;margin-bottom:12px}
+    .contact-box a{color:#573b12;font-weight:bold}
+    footer{
+      background:linear-gradient(135deg,#f5d47a,#d6a52b);color:#49351f;
+      text-align:center;padding:22px;font-size:14px;border-top:3px solid var(--gold-dark)
+    }
+    footer span{color:#654719;font-weight:bold}
+    .modal{
+      display:none;position:fixed;inset:0;background:#0009;z-index:1000;
+      align-items:center;justify-content:center;padding:15px
+    }
+    .modal-content{
+      background:var(--cream);width:100%;max-width:600px;max-height:85vh;
+      overflow:auto;padding:22px;border-radius:15px;border:2px solid var(--gold)
+    }
+    .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .modal-header h2{color:var(--gold-dark)}
+    .close-btn{background:#d6a52b;color:#49351f;border:0;border-radius:20px;padding:8px 15px;cursor:pointer}
+    .cart-item,.order-item{padding:12px 0;border-bottom:1px solid #d7c49a;line-height:1.6}
+    .cart-item button{padding:6px 10px;margin:4px;border:0;border-radius:15px;cursor:pointer;background:#d6a52b;color:#49351f}
+    .total-line{font-size:19px;font-weight:bold;margin:18px 0}
+    .empty-msg{text-align:center;padding:20px;color:#755}
+    .welcome-offer-modal{
+      display:none;position:fixed;inset:0;background:#0009;z-index:2000;
+      align-items:center;justify-content:center;padding:15px
+    }
+    .welcome-offer-box{
+      width:100%;max-width:420px;background:var(--cream);border:3px solid var(--gold);
+      border-radius:20px;padding:25px;text-align:center;position:relative;box-shadow:0 10px 35px #0005
+    }
+    .welcome-offer-box img{width:110px;height:110px;object-fit:contain;margin-bottom:12px}
+    .welcome-offer-box h2{color:var(--gold-dark);margin-bottom:12px}
+    .welcome-offer-box p{line-height:1.7;margin:8px 0}
+    .welcome-coupon-code{
+      background:#fffaf0;border:2px dashed var(--gold-dark);padding:13px;
+      margin:15px 0;border-radius:10px;font-size:23px;font-weight:bold;letter-spacing:2px
+    }
+    .welcome-close{
+      position:absolute;right:12px;top:10px;border:0;background:transparent;
+      font-size:25px;cursor:pointer;color:var(--brown)
+    }
+    .cart-badge{
+      background:#d32f2f;color:#ffffff;font-size:12px;font-weight:bold;
+      min-width:22px;height:22px;padding:0 6px;border-radius:50%;
+      display:inline-flex;align-items:center;justify-content:center;
+    }
+    #floatingCartBtn{
+      position:fixed;bottom:20px;right:20px;z-index:9999;
+      background:linear-gradient(135deg,#9a6b12,#573b12);color:#fffaf0;
+      padding:13px 20px;border-radius:30px;border:2px solid var(--gold-light);
+      box-shadow:0 6px 20px rgba(0,0,0,0.3);font-family:Georgia,serif;
+      font-size:15px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    }
+    #floatingCartBtn:hover{transform:translateY(-2px)}
+    @media(max-width:700px){
+      header{justify-content:center;text-align:center}
+      .hero h1{font-size:28px}.hero{padding:45px 12px}
+      .logo-area{justify-content:center}.logo-area img{width:100px;height:100px}
+      .product-tools{flex-direction:column}.product-tools input,.product-tools select{width:100%}
+      #floatingCartBtn{bottom:20px;right:15px;padding:12px 18px;font-size:14px}
+    }
+    @media(max-width:600px){
+      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      .product-card img{height:120px}.product-info{padding:8px}.product-info h3{font-size:14px}
+      .review-card{flex:0 0 250px !important}
+    }
+    #floatingWaBtn{
+      position:fixed;bottom:78px;right:20px;z-index:9998;background:#25D366;color:#ffffff;
+      padding:11px 18px;border-radius:30px;text-decoration:none;box-shadow:0 5px 16px rgba(0,0,0,0.25);
+      font-family:Georgia,serif;font-size:14px;font-weight:bold;display:inline-flex;align-items:center;gap:6px;
+      transition:transform 0.2s,background 0.2s;
+    }
+    #floatingWaBtn:hover{background:#1ebe57;transform:translateY(-2px)}
+    @media(max-width:700px){#floatingWaBtn{bottom:74px;right:15px;padding:10px 16px;font-size:13px}}
+    #sfToast{
+      position:fixed;bottom:130px;left:50%;transform:translateX(-50%);
+      background:#49351f;color:#fffaf0;border:1px solid var(--gold);padding:10px 20px;
+      border-radius:25px;font-size:14px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,0.3);
+      z-index:10000;opacity:0;pointer-events:none;transition:opacity 0.3s ease;
+    }
+    #sfToast.show{opacity:1}
+    .trust-strip{
+      display:flex;justify-content:center;flex-wrap:wrap;gap:14px;background:#fffaf0;
+      border-bottom:2px solid var(--gold);padding:14px 4%;text-align:center;
+    }
+    .trust-item{
+      display:flex;align-items:center;gap:8px;font-size:14px;font-weight:bold;
+      color:#573b12;background:#f8df9c40;padding:8px 16px;border-radius:25px;border:1px solid #d6b96e;
+    }
+    @media(max-width:600px){.trust-strip{gap:8px;padding:12px 3%}.trust-item{font-size:12px;padding:6px 12px}}
+    .pending-order-card{background:#fffaf0;border:1.5px solid #d6a52b;border-radius:12px;padding:14px;margin-bottom:12px}
+    .pending-order-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .pending-status-badge{background:#f5d47a;color:#49351f;padding:3px 10px;border-radius:14px;font-size:12px;font-weight:bold}
+    .pending-order-meta{font-size:13px;margin:4px 0;line-height:1.4}
+    .pending-order-note{font-size:13px;margin:4px 0;color:#9a6b12}
+    .pending-order-items{margin:6px 0 0 18px;font-size:13px}
+    .pending-action-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed #c8b58c}
+    .pending-status-select{padding:6px 10px;border-radius:8px;border:1px solid #9a6b12;background:#fffaf0;font-family:Georgia,serif;font-size:13px;color:#49351f;font-weight:bold}
+    .pending-update-btn{background:linear-gradient(135deg,#f5d47a,#d6a52b);color:#49351f;border:1px solid #9a6b12;padding:6px 14px;border-radius:8px;font-family:Georgia,serif;font-size:13px;font-weight:bold;cursor:pointer}
+    .pending-wa-btn{background:#25D366;color:#fff;border:0;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg" alt="Satyanshi Food Logo">
+    <div>
+      <h2>Satyanshi Food</h2>
+      <p>Godavari Traditional Foods</p>
+    </div>
+  </div>
+  <nav class="main-nav">
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="javascript:void(0)" onclick="showProductsSection()">Products</a>
+      <a href="#about">About</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+    </div>
+
+    <div class="nav-actions">
+      <button class="nav-btn" onclick="openOrders()">My Orders</button>
+      <button class="nav-btn" onclick="location.href='track-order.html'">📦 Track</button>
+
+      <select id="loginSelect" class="nav-select" onchange="openLoginPage()">
+        <option value="">Login</option>
+        <option value="login.html">Customer Login</option>
+        <option value="admin-login.html">Admin Login</option>
+        <option value="superior-login.html">Superior Login</option>
+      </select>
+
+      <button id="adminBtn" class="nav-btn" onclick="location.href='admin-dashboard.html'">Admin</button>
+      <button id="superiorBtn" class="nav-btn" onclick="location.href='superior.html'">Superior</button>
+      <button
+        type="button"
+        id="adminPendingBtn"
+        class="nav-btn"
+        onclick="openPendingOrdersModal()"
+        style="display:none;background:#e9b943;color:#063d24;border:2px solid #063d24;font-weight:bold;">
+        🚚 Pending Orders
+      </button>
+      <button id="logoutBtn" onclick="logoutUser()">Logout</button>
+
+      <button class="top-cart-btn" onclick="openCart()">🛒 Cart <span id="cartCount" class="cart-badge">0</span></button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <h1>Welcome to Satyanshi Food</h1>
+  <p>Authentic Godavari Taste • Homemade Love • Traditional Quality</p>
+  <button class="main-btn" onclick="showProductsSection()">Explore Our Products</button>
+</section>
+<div class="trust-strip">
+  <div class="trust-item">🌿 100% Homemade</div>
+  <div class="trust-item">🚫 No Preservatives</div>
+  <div class="trust-item">🚚 Pan-India Delivery</div>
+</div>
+
+<section id="products">
+  <h2 class="section-title">Our Traditional Products</h2>
+  <div class="categories">
+    <button class="active" onclick="filterProducts('All',this)">All</button>
+    <button onclick="filterProducts('Pickles',this)">Pickles</button>
+    <button onclick="filterProducts('Sweets',this)">Sweets</button>
+    <button onclick="filterProducts('Snacks',this)">Snacks</button>
+  </div>
+
+  <div class="product-tools">
+    <input type="search" id="productSearch" placeholder="Search product by name..." oninput="displayProducts()">
+    <select id="productSort" onchange="displayProducts()">
+      <option value="default">Sort Products</option>
+      <option value="name">Name: A to Z</option>
+      <option value="low">Price: Low to High</option>
+      <option value="high">Price: High to Low</option>
+    </select>
+  </div>
+  <div id="productGrid" class="product-grid">
+    <p class="empty-msg">Loading delicious products...</p>
+  </div>
+</section>
+
+<section id="about">
+  <h2 class="section-title">About Satyanshi Food</h2>
+  <div class="about-box">
+    <h3>Our Tradition, Your Happiness</h3>
+    <p>Satyanshi Food brings you the authentic taste of Godavari.
+    We prepare traditional pickles, homemade sweets and snacks
+    with care, quality ingredients and the love of homemade food.</p>
+    <p>Every product carries the flavour of tradition and the
+    happiness of sharing good food with family.</p>
+  </div>
+</section>
+
+<section id="statistics">
+  <h2 class="section-title">Our Growing Family</h2>
+  <div class="stats">
+    <div class="stat-card"><strong id="visitorCount">0</strong>Visitors</div>
+    <div class="stat-card"><strong id="orderCount">0</strong>Orders</div>
+  </div>
+</section>
+
+<section id="reviews">
+  <h2 class="section-title">Customer Reviews</h2>
+  <div id="reviewsList" class="review-grid">
+    <p class="empty-msg">Loading reviews...</p>
+  </div>
+
+  <div class="review-form">
+    <h3 style="text-align:center;color:#9a6b12;margin-bottom:12px">Share Your Experience</h3>
+    <input id="reviewName" type="text" placeholder="Your Name">
+    <select id="reviewRating">
+      <option value="5">★★★★★ - Excellent</option>
+      <option value="4">★★★★ - Very Good</option>
+      <option value="3">★★★ - Good</option>
+      <option value="2">★★ - Average</option>
+      <option value="1">★ - Poor</option>
+    </select>
+    <textarea id="reviewText" rows="4" placeholder="Write your review..."></textarea>
+    <button onclick="submitReview()">Submit Review</button>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-box">
+    <h2>Get in Touch</h2>
+    <p>For orders and enquiries, contact us.</p>
+    <p style="margin:15px 0">📞 <a href="tel:7386426399">7386426399</a></p>
+    <p style="margin:15px 0"><a href="https://wa.me/917386426399" target="_blank">WhatsApp Us</a></p>
+    <p style="margin:15px 0"><a href="https://instagram.com/satyanshifood" target="_blank">Instagram @satyanshifood</a></p>
+  </div>
+</section>
+
+<div class="modal" id="cartModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🛒 Your Cart</h2>
+      <button class="close-btn" onclick="closeCart()">Close</button>
+    </div>
+    <div id="cartItems"></div>
+    <div class="total-line" id="cartTotal">Total: ₹0</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="main-btn" onclick="proceedBooking()">Proceed to Booking</button>
+      <button class="close-btn" style="background:#b00020;color:#fff;padding:12px 18px;border-radius:30px;font-weight:bold" onclick="clearCart()">Clear Cart</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="ordersModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>My Recent Orders</h2>
+      <button class="close-btn" onclick="closeOrders()">Close</button>
+    </div>
+    <div id="myOrdersList"><p class="empty-msg">Loading orders...</p></div>
+  </div>
+</div>
+
+<div class="modal" id="pendingOrdersModal">
+  <div class="modal-content" style="max-width:650px;">
+    <div class="modal-header">
+      <h2>🚚 Pending Deliveries</h2>
+      <button type="button" class="close-btn" onclick="closePendingOrdersModal()">Close</button>
+    </div>
+    <div id="pendingOrdersList"><p class="empty-msg">Loading pending orders...</p></div>
+  </div>
+</div>
+
+<div class="welcome-offer-modal" id="welcomeOfferModal">
+  <div class="welcome-offer-box">
+    <button class="welcome-close" onclick="closeWelcomeOffer()">×</button>
+    <img src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg" alt="Satyanshi Food Logo">
+    <h2 id="welcomeHeading">Welcome to Satyanshi Food!</h2>
+    <p id="welcomeMessage">Enjoy our special offer.</p>
+    <div class="welcome-coupon-code" id="welcomeCouponCode"></div>
+    <p id="welcomeDiscount"></p>
+    <p id="welcomeValidity"></p>
+    <button class="main-btn" onclick="goToProducts()">Shop Now</button>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 Satyanshi Food | Godavari Traditional Foods</p>
+  <p style="margin-top:8px">Made with ❤️ | Powered by <span>Balagam Sandeep</span></p>
+</footer>
+
+<a href="https://wa.me/917386426399?text=Hi%20Satyanshi%20Food%2C%20I%20want%20to%20order." target="_blank" id="floatingWaBtn">💬 WhatsApp</a>
+<button id="floatingCartBtn" onclick="openCart()">🛒 Cart <span id="floatingCartCount" class="cart-badge">0</span></button>
+<div id="sfToast">✅ Added to Cart!</div>
+<script>
+const db = window.supabaseClient;
+
+let allProducts = [];
+let currentCategory = "All";
+let currentUserRole = "";
+
+function showToast(msg){
+  const toast = document.getElementById("sfToast");
+  if(!toast) return;
+  toast.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2000);
+}
+
+function clearCart(){
+  if(!getCart().length) return;
+  if(!confirm("Cart antha clear cheyala?")) return;
+  saveCart([]);
+  renderCart();
+  showToast("🗑️ Cart cleared!");
+}
+
+function openLoginPage(){
+  const page=document.getElementById("loginSelect").value;
+  if(page) location.href=page;
+}
+
+function getCart(){
+  try{ return JSON.parse(localStorage.getItem("satyanshiCart")||"[]"); }catch(e){return [];}
+}
+
+function saveCart(cart){
+  localStorage.setItem("satyanshiCart",JSON.stringify(cart));
+  updateCartCount();
+}
+
+function updateCartCount(){
+  const count = getCart().reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+  const topBadge = document.getElementById("cartCount");
+  const bottomBadge = document.getElementById("floatingCartCount");
+  if(topBadge) topBadge.textContent = count;
+  if(bottomBadge) bottomBadge.textContent = count;
+}
+
+function getWeightOptions(p){
+  const options=[];
+  if(p.price_250g!=null) options.push({weight:"250g",price:Number(p.price_250g)});
+  if(p.price_500g!=null) options.push({weight:"500g",price:Number(p.price_500g)});
+  else if(p.price!=null) options.push({weight:"500g",price:Number(p.price)});
+  if(p.price_1kg!=null) options.push({weight:"1kg",price:Number(p.price_1kg)});
+  if(p.price_2kg!=null) options.push({weight:"2kg",price:Number(p.price_2kg)});
+  if(p.price_5kg!=null) options.push({weight:"5kg",price:Number(p.price_5kg)});
+  return options;
+}
+
+async function loadProducts(){
+  const grid=document.getElementById("productGrid");
+  if(!db){
+    grid.innerHTML='<p class="empty-msg">Supabase client not found. Check supabase.js</p>';
+    return;
+  }
+  const {data,error}=await db.from("products")
+    .select("id,product_name,category,price,price_250g,price_500g,price_1kg,price_2kg,price_5kg,image_url,description,stock")
+    .order("id",{ascending:false});
+  if(error){
+    console.error("Products error:",error);
+    grid.innerHTML='<p class="empty-msg">Products loading failed: '+escapeHTML(error.message)+'</p>';
+    return;
+  }
+  allProducts=data||[];
+  displayProducts();
+}
+
+function displayProducts(){
+  const grid=document.getElementById("productGrid");
+  let products=[...allProducts];
+  if(currentCategory!=="All"){
+    products=products.filter(p=>String(p.category||"").toLowerCase()===currentCategory.toLowerCase());
+  }
+  const searchText=(document.getElementById("productSearch")?.value||"").trim().toLowerCase();
+  if(searchText){
+    products=products.filter(p=>String(p.product_name||"").toLowerCase().includes(searchText));
+  }
+  const sortValue=document.getElementById("productSort")?.value||"default";
+  if(sortValue==="name"){
+    products.sort((a,b)=>String(a.product_name||"").localeCompare(String(b.product_name||"")));
+  }else if(sortValue==="low"){
+    products.sort((a,b)=>getStartingPrice(a)-getStartingPrice(b));
+  }else if(sortValue==="high"){
+    products.sort((a,b)=>getStartingPrice(b)-getStartingPrice(a));
+  }
+  if(!products.length){
+    grid.innerHTML='<p class="empty-msg">No matching products found.</p>';
+    return;
+  }
+  grid.innerHTML=products.map(p=>{
+    const options=getWeightOptions(p);
+    const stock=Number(p.stock||0);
+    const available=stock>0;
+    return `
+    <div class="product-card">
+      <img src="${escapeHTML(p.image_url||'')}" alt="${escapeHTML(p.product_name)}" loading="lazy" onerror="this.style.display='none'">
+      <div class="product-info">
+        <h3>${escapeHTML(p.product_name)}</h3>
+        <p>${escapeHTML(p.description||"Homemade traditional taste")}</p>
+        <p class="${available?'stock-text':'out-stock'}">${available?'Available':'Out of Stock'}</p>
+        <select id="weight-${p.id}" onchange="updatePrice(${p.id})" ${options.length?'':'disabled'}>
+          ${options.map((o,i)=>`<option value="${i}">${o.weight} - ₹${o.price}</option>`).join("")}
+        </select>
+        <p id="price-${p.id}">Price: ₹${options.length?options[0].price:Number(p.price||0)}</p>
+        <input type="number" id="qty-${p.id}" min="1" max="${stock||1}" value="1" ${available&&options.length?'':'disabled'}>
+        <button onclick="addToCart(${p.id})" ${available&&options.length?'':'disabled'}>Add to Cart</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function getStartingPrice(p){
+  const options=getWeightOptions(p);
+  return options.length?Math.min(...options.map(o=>o.price)):Number(p.price||0);
+}
+
+function updatePrice(id){
+  const p=allProducts.find(x=>String(x.id)===String(id));
+  if(!p)return;
+  const select=document.getElementById("weight-"+id);
+  const option=getWeightOptions(p)[Number(select.value)];
+  document.getElementById("price-"+id).textContent=option?"Price: ₹"+option.price:"Price unavailable";
+}
+
+function filterProducts(category,button){
+  currentCategory=category;
+  document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  displayProducts();
+}
+
+function addToCart(id){
+  const p=allProducts.find(x=>String(x.id)===String(id));
+  if(!p)return alert("Product not found.");
+  const stock=Number(p.stock||0);
+  if(stock<=0)return alert("This product is out of stock.");
+  const options=getWeightOptions(p);
+  const selected=Number(document.getElementById("weight-"+id).value);
+  const option=options[selected];
+  if(!option)return alert("Please select a valid weight.");
+  const qty=Number(document.getElementById("qty-"+id).value);
+  if(!Number.isInteger(qty)||qty<1)return alert("Enter a valid quantity.");
+  if(qty>stock)return alert("Only "+stock+" items available.");
+  const cart=getCart();
+  const existing=cart.find(x=>String(x.id)===String(id)&&x.weight===option.weight);
+  const newQuantity=(existing?Number(existing.quantity):0)+qty;
+  if(newQuantity>stock)return alert("Available stock is only "+stock+".");
+  if(existing){ existing.quantity=newQuantity; }
+  else{
+    cart.push({id:p.id,product_name:p.product_name,weight:option.weight,price:option.price,quantity:qty,image_url:p.image_url||""});
+  }
+  saveCart(cart);
+  showToast("✅ Added to Cart!");
+}
+
+function openCart(){ renderCart(); document.getElementById("cartModal").style.display="flex"; }
+function closeCart(){ document.getElementById("cartModal").style.display="none"; }
+
+function renderCart(){
+  const cart=getCart();
+  const container=document.getElementById("cartItems");
+  if(!cart.length){
+    container.innerHTML='<p class="empty-msg">Your cart is empty.</p>';
+    document.getElementById("cartTotal").textContent="Total: ₹0";
+    return;
+  }
+  container.innerHTML=cart.map((item,index)=>`
+    <div class="cart-item">
+      <strong>${escapeHTML(item.product_name)}</strong><br>
+      Weight: ${escapeHTML(item.weight)}<br>
+      Price: ₹${Number(item.price)}<br>
+      Quantity: ${Number(item.quantity)}<br>
+      Subtotal: ₹${Number(item.price)*Number(item.quantity)}<br>
+      <button onclick="changeQuantity(${index},-1)">−</button>
+      <button onclick="changeQuantity(${index},1)">+</button>
+      <button onclick="removeCartItem(${index})">Delete</button>
+    </div>
+  `).join("");
+  const total=cart.reduce((sum,item)=>sum+Number(item.price)*Number(item.quantity),0);
+  document.getElementById("cartTotal").textContent="Total: ₹"+total.toLocaleString("en-IN");
+}
+
+function changeQuantity(index,change){
+  const cart=getCart();
+  if(!cart[index])return;
+  const item=cart[index];
+  const product=allProducts.find(p=>String(p.id)===String(item.id));
+  const stock=Number(product?.stock||0);
+  const next=Number(item.quantity)+change;
+  if(next<1)return;
+  if(next>stock)return alert("Available stock is only "+stock+".");
+  item.quantity=next;
+  saveCart(cart);
+  renderCart();
+}
+
+function removeCartItem(index){
+  const cart=getCart();
+  if(!cart[index])return;
+  cart.splice(index,1);
+  saveCart(cart);
+  renderCart();
+}
+
+function proceedBooking(){
+  if(!getCart().length)return alert("Your cart is empty.");
+  location.href="booking.html";
+}
+
+async function openOrders(){
+  document.getElementById("ordersModal").style.display="flex";
+  const list=document.getElementById("myOrdersList");
+  list.innerHTML='<p>Loading orders...</p>';
+  if(!db){ list.innerHTML="Supabase connection unavailable."; return; }
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError || !session){ list.innerHTML="<p>Please login to view your orders.</p>"; return; }
+  let {data:orders,error}=await db.from("orders").select("*").eq("customer_uuid",session.user.id).order("created_at",{ascending:false}).limit(10);
+  if(error){ list.innerHTML="Unable to load orders: "+escapeHTML(error.message); return; }
+  if(!orders || orders.length===0){
+    const result=await db.from("orders").select("*").eq("customer_email",session.user.email).order("created_at",{ascending:false}).limit(10);
+    orders=result.data; error=result.error;
+  }
+  if(error){ list.innerHTML="Unable to load orders: "+escapeHTML(error.message); return; }
+  if(!orders || orders.length===0){ list.innerHTML='<p class="empty-msg">No orders found.</p>'; return; }
+  list.innerHTML=orders.map(o=>`
+    <div class="order-item">
+      <strong>Order #${escapeHTML(o.order_id || o.id)}</strong><br>
+      Customer: ${escapeHTML(o.customer_name || "")}<br>
+      Total: ₹${Number(o.total_amount || 0)}<br>
+      Status: ${escapeHTML(o.order_status || "Pending")}<br>
+      Date: ${o.created_at ? new Date(o.created_at).toLocaleString("en-IN") : ""}
+    </div>
+  `).join("");
+}
+
+function closeOrders(){ document.getElementById("ordersModal").style.display="none"; }
+
+async function submitReview(){
+  if(!db)return alert("Supabase connection unavailable.");
+  const name=document.getElementById("reviewName").value.trim();
+  const rating=Number(document.getElementById("reviewRating").value);
+  const review=document.getElementById("reviewText").value.trim();
+  if(!name||!review)return alert("Please enter your name and review.");
+  const {error}=await db.from("customer_reviews").insert([{
+    customer_name:name,rating:rating,feedback:review,review_text:review,status:"Pending",is_approved:false
+  }]);
+  if(error){ console.error("Review error:",error); alert("Review submission failed: "+error.message); return; }
+  alert("Thank you! Your review was submitted for approval.");
+  document.getElementById("reviewName").value="";
+  document.getElementById("reviewText").value="";
+}
+
+async function loadReviews(){
+  const container = document.getElementById("reviewsList");
+  if(!container) return;
+  if(!db){ container.innerHTML = '<p class="empty-msg">Supabase connection unavailable.</p>'; return; }
+  container.innerHTML = '<p class="empty-msg">Loading customer reviews...</p>';
+  const {data,error} = await db.from("customer_reviews").select("customer_name, rating, feedback, review_text").eq("status","Approved").eq("is_approved",true).order("created_at", {ascending: false});
+  if(error){ console.error("Reviews error:",error); container.innerHTML = '<p class="empty-msg">Reviews unavailable.</p>'; return; }
+  if(!data || !data.length){ container.innerHTML = '<p class="empty-msg">Be the first to share a review!</p>'; return; }
+  container.innerHTML = data.map(r => {
+    const rating = Math.max(0, Math.min(5, Number(r.rating)||0));
+    const comment = (r.feedback || r.review_text || "").trim();
+    return `
+      <div class="review-card">
+        <strong class="review-customer">${escapeHTML(r.customer_name || "Customer")}</strong>
+        <div class="review-stars">${"★".repeat(rating)}${"☆".repeat(5-rating)}</div>
+        <p class="review-comment">${comment ? escapeHTML(comment) : "No written comment provided."}</p>
+      </div>`;
+  }).join("");
+}
+async function loadStats(){
+  const visitorElement=document.getElementById("visitorCount");
+  const orderElement=document.getElementById("orderCount");
+  if(!db)return;
+  try{
+    let visitorKey=localStorage.getItem("sfVisitorKey");
+    if(!visitorKey){
+      visitorKey="sf-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+      localStorage.setItem("sfVisitorKey",visitorKey);
+    }
+    const {data,error}=await db.rpc("get_website_counts",{visitor_key:visitorKey});
+    if(error){ console.error("Website Stats Error:",error); return; }
+    const stats=Array.isArray(data)?data[0]:data;
+    if(!stats)return;
+    visitorElement.textContent=Number(stats.total_visitors??0).toLocaleString("en-IN");
+    orderElement.textContent=Number(stats.total_orders??0).toLocaleString("en-IN");
+  }catch(error){ console.error("Website Stats Error:",error); }
+}
+
+async function checkLogin(){
+  const loginSelect = document.getElementById("loginSelect");
+  const adminBtn = document.getElementById("adminBtn");
+  const superiorBtn = document.getElementById("superiorBtn");
+  const adminPendingBtn = document.getElementById("adminPendingBtn");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  loginSelect.style.display = "inline-block";
+  logoutBtn.style.display = "none";
+  adminBtn.classList.remove("visible");
+  superiorBtn.classList.remove("visible");
+  if(adminPendingBtn){ adminPendingBtn.classList.remove("visible"); adminPendingBtn.style.display = "none"; }
+  currentUserRole = "";
+
+  if(!db) return;
+  const {data:{session}, error} = await db.auth.getSession();
+  if(error || !session) return;
+
+  loginSelect.style.display = "none";
+  logoutBtn.style.display = "inline-block";
+
+  let role = session.user.user_metadata?.account_type || "";
+  const {data:profile} = await db.from("customer_profiles").select("account_type").eq("email", session.user.email).maybeSingle();
+  if(profile?.account_type) role = profile.account_type;
+  role = String(role).toLowerCase().trim();
+  currentUserRole = role;
+
+  if(["admin","superuser","super_user"].includes(role)){
+    adminBtn.classList.add("visible");
+    if(adminPendingBtn){ adminPendingBtn.classList.add("visible"); adminPendingBtn.style.display = "inline-block"; }
+  }else if(role === "superior"){
+    superiorBtn.classList.add("visible");
+    if(adminPendingBtn){ adminPendingBtn.classList.add("visible"); adminPendingBtn.style.display = "inline-block"; }
+  }
+}
+
+async function logoutUser(){
+  if(!db)return;
+  const {error}=await db.auth.signOut();
+  if(error)return alert(error.message);
+  localStorage.removeItem("satyanshiCart");
+  location.href="index.html";
+}
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+function formatOfferDate(value){
+  if(!value)return "Not specified";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "Not specified";
+  return date.toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+
+function popupWasShown(frequency){
+  const now=new Date();
+  const today=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+  if(frequency==="always")return false;
+  if(frequency==="daily")return localStorage.getItem("sfWelcomePopupDate")===today;
+  return sessionStorage.getItem("sfWelcomePopupShown")==="yes";
+}
+
+function markPopupShown(frequency){
+  const now=new Date();
+  const today=now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate();
+  if(frequency==="daily")localStorage.setItem("sfWelcomePopupDate",today);
+  else if(frequency!=="always")sessionStorage.setItem("sfWelcomePopupShown","yes");
+}
+
+async function loadWelcomeOffer(){
+  if(!db)return;
+  try{
+    const {data:settings,error:settingsError}=await db.from("homepage_popup_settings").select("*").eq("id",1).maybeSingle();
+    if(settingsError || !settings || settings.is_enabled!==true || !settings.coupon_id)return;
+    const {data:coupon,error:couponError}=await db.from("coupons").select("*").eq("id",settings.coupon_id).maybeSingle();
+    if(couponError || !coupon || coupon.is_active!==true)return;
+    const now=new Date();
+    const start=coupon.start_date?new Date(coupon.start_date):null;
+    const end=coupon.end_date?new Date(coupon.end_date):null;
+    if(start && !Number.isNaN(start.getTime()) && now<start)return;
+    if(end && !Number.isNaN(end.getTime()) && now>end)return;
+    if(coupon.maximum_uses!=null && Number(coupon.maximum_uses)>0 && Number(coupon.used_count||0)>=Number(coupon.maximum_uses))return;
+    const frequency=settings.frequency||"session";
+    if(popupWasShown(frequency))return;
+    document.getElementById("welcomeHeading").textContent=settings.popup_heading||"Welcome to Satyanshi Food!";
+    document.getElementById("welcomeMessage").textContent=settings.popup_message||"Enjoy our special offer!";
+    document.getElementById("welcomeCouponCode").textContent=coupon.coupon_code||"Special Offer";
+    document.getElementById("welcomeDiscount").textContent=String(coupon.discount_type||"").toLowerCase().includes("percent")?Number(coupon.discount_value)+"% OFF":"₹"+Number(coupon.discount_value)+" OFF";
+    document.getElementById("welcomeValidity").textContent="Valid: "+formatOfferDate(coupon.start_date)+" to "+formatOfferDate(coupon.end_date);
+    document.querySelector("#welcomeOfferModal .main-btn").textContent=settings.button_text||"Shop Now";
+    setTimeout(()=>{ document.getElementById("welcomeOfferModal").style.display="flex"; markPopupShown(frequency); },1200);
+  }catch(error){ console.error("Welcome popup error:",error); }
+}
+
+function closeWelcomeOffer(){ document.getElementById("welcomeOfferModal").style.display="none"; }
+function showProductsSection(){ const sec=document.getElementById("products"); if(!sec)return; sec.classList.add("show-products"); sec.scrollIntoView({behavior:"smooth"}); }
+function goToProducts(){ closeWelcomeOffer(); showProductsSection(); }
+document.getElementById("welcomeOfferModal").addEventListener("click",function(e){ if(e.target===this)closeWelcomeOffer(); });
+
+document.addEventListener("DOMContentLoaded",async()=>{
+  updateCartCount();
+  if(!db){
+    document.getElementById("productGrid").innerHTML='<p class="empty-msg">Supabase client not found. Check supabase.js</p>';
+    return;
+  }
+  await Promise.all([loadProducts(),loadReviews(),loadStats(),checkLogin(),loadWelcomeOffer()]);
+});
+
+function openPendingOrdersModal() {
+  const modal = document.getElementById("pendingOrdersModal");
+  if (!modal) return;
+  modal.style.display = "flex";
+  loadPendingOrdersInIndex();
+}
+
+function closePendingOrdersModal() {
+  const modal = document.getElementById("pendingOrdersModal");
+  if (modal) modal.style.display = "none";
+}
+
+async function loadPendingOrdersInIndex() {
+  const listDiv = document.getElementById("pendingOrdersList");
+  if (!listDiv) return;
+  if (!db) { listDiv.innerHTML = "<p style='color:red;'>Supabase client not found.</p>"; return; }
+  const isAllowed = ["admin", "superior", "superuser", "super_user"].includes(currentUserRole);
+  if (!isAllowed) { listDiv.innerHTML = "<p style='color:red;'>Only Admin or Superior can view pending orders.</p>"; return; }
+  listDiv.innerHTML = "Loading pending orders...";
+  const { data: orders, error } = await db.from("orders").select("*").not("order_status", "in", "(Delivered,Cancelled)").order("id", { ascending: false });
+  if (error) { listDiv.innerHTML = `<p style="color:red;">Error: ${escapeHTML(error.message)}</p>`; return; }
+  if (!orders || orders.length === 0) { listDiv.innerHTML = `<p style="color:#13733b;font-weight:bold;text-align:center;">🎉 Anni orders deliver ayipoyayi!</p>`; return; }
+  const statuses = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"];
+  listDiv.innerHTML = orders.map(order => {
+    const orderId = order.order_id || ("SAT" + order.id);
+    const currentStatus = order.order_status || "Pending";
+    const products = Array.isArray(order.products) ? order.products : [];
+    const itemsHtml = products.map(p => `<li>${escapeHTML(p.product_name || p.name)} (${escapeHTML(p.weight || "Standard")}) × ${Number(p.quantity || 1)}</li>`).join("");
+    const optionsHtml = statuses.map(st => `<option value="${st}" ${st === currentStatus ? "selected" : ""}>${st}</option>`).join("");
+    return `
+      <div class="pending-order-card" id="order-card-${order.id}">
+        <div class="pending-order-top">
+          <strong>🧾 ${escapeHTML(orderId)}</strong>
+          <span class="pending-status-badge">${escapeHTML(currentStatus)}</span>
+        </div>
+        <p class="pending-order-meta"><strong>👤:</strong> ${escapeHTML(order.customer_name || "")} | <strong>📱:</strong> <a href="tel:${escapeHTML(order.mobile || "")}">${escapeHTML(order.mobile || "")}</a></p>
+        <p class="pending-order-meta"><strong>📍:</strong> ${escapeHTML(order.address || "")}, ${escapeHTML(order.city || "")} - ${escapeHTML(order.pincode || "")}</p>
+        <p class="pending-order-meta"><strong>⚖️ Weight:</strong> ${escapeHTML(order.total_weight || "N/A")} | <strong>🚚 Fee:</strong> ₹${Number(order.delivery_fee || 0).toFixed(2)} | <strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
+        ${order.delivery_note ? `<p class="pending-order-note"><strong>📝 Note:</strong> ${escapeHTML(order.delivery_note)}</p>` : ""}
+        <ul class="pending-order-items">${itemsHtml}</ul>
+        <div class="pending-action-row">
+          <select id="status-select-${order.id}" class="pending-status-select">${optionsHtml}</select>
+          <button type="button" class="pending-update-btn" onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">✅ Update Status</button>
+          <button type="button" class="pending-wa-btn" onclick="sendFeedbackLink('${escapeHTML(orderId)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">💬 Feedback Link</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+    const NEXT_STAGE_MAP = {
+  "Accepted": { label: "Ready to Ship", nextStatus: "Ready to Ship" },
+  "Ready to Ship": { label: "Ship", nextStatus: "Shipped" },
+  "Shipped": { label: "Out for Delivery", nextStatus: "Out for Delivery" },
+  "Out for Delivery": { label: "Mark Delivered", nextStatus: "Delivered" }
+};
+
+async function loadPendingOrdersInIndex() {
+  const listDiv = document.getElementById("pendingOrdersList");
+  if (!listDiv) return;
+  if (!db) { listDiv.innerHTML = "<p style='color:red;'>Supabase client not found.</p>"; return; }
+  const isAllowed = ["admin", "superior", "superuser", "super_user"].includes(currentUserRole);
+  if (!isAllowed) { listDiv.innerHTML = "<p style='color:red;'>Only Admin or Superior can view pending orders.</p>"; return; }
+
+  listDiv.innerHTML = "Loading pending orders...";
+  const { data: orders, error } = await db
+    .from("orders")
+    .select("*")
+    .not("order_status", "in", "(Delivered,Cancelled,Rejected)")
+    .order("id", { ascending: false });
+
+  if (error) { listDiv.innerHTML = `<p style="color:red;">Error: ${escapeHTML(error.message)}</p>`; return; }
+  if (!orders || orders.length === 0) {
+    listDiv.innerHTML = `<p style="color:#13733b;font-weight:bold;text-align:center;">🎉 Anni orders deliver ayipoyayi!</p>`;
+    return;
+  }
+
+  listDiv.innerHTML = orders.map(order => {
+    const orderId = order.order_id || ("SAT" + order.id);
+    const currentStatus = order.order_status || "Pending";
+    const products = Array.isArray(order.products) ? order.products : [];
+    const itemsHtml = products.map(p =>
+      `<li>${escapeHTML(p.product_name || p.name)} (${escapeHTML(p.weight || "Standard")}) × ${Number(p.quantity || 1)}</li>`
+    ).join("");
+
+    // Pending ayithe Accept & Reject buttons; lekapothe next stage button
+    let actionButtonsHtml = "";
+    if (currentStatus === "Pending") {
+      actionButtonsHtml = `
+        <button type="button" class="pending-update-btn"
+          style="background:#13733b;color:#fff;border:0;"
+          onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', 'Accepted', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">
+          ✅ Accept
+        </button>
+        <button type="button" class="pending-update-btn"
+          style="background:#b00020;color:#fff;border:0;"
+          onclick="rejectOrderFromModal(${order.id}, '${escapeHTML(orderId)}')">
+          ❌ Reject
+        </button>
+      `;
+    } else if (NEXT_STAGE_MAP[currentStatus]) {
+      const nextStage = NEXT_STAGE_MAP[currentStatus];
+      actionButtonsHtml = `
+        <button type="button" class="pending-update-btn"
+          onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', '${escapeHTML(nextStage.nextStatus)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">
+          ➡️ ${escapeHTML(nextStage.label)}
+        </button>
+      `;
+    }
+
+    return `
+      <div class="pending-order-card" id="order-card-${order.id}">
+        <div class="pending-order-top">
+          <strong>🧾 ${escapeHTML(orderId)}</strong>
+          <span class="pending-status-badge">${escapeHTML(currentStatus)}</span>
+        </div>
+        <p class="pending-order-meta"><strong>👤:</strong> ${escapeHTML(order.customer_name || "")} | <strong>📱:</strong> <a href="tel:${escapeHTML(order.mobile || "")}">${escapeHTML(order.mobile || "")}</a></p>
+        <p class="pending-order-meta"><strong>📍:</strong> ${escapeHTML(order.address || "")}, ${escapeHTML(order.city || "")} - ${escapeHTML(order.pincode || "")}</p>
+        <p class="pending-order-meta"><strong>⚖️ Weight:</strong> ${escapeHTML(order.total_weight || "N/A")} | <strong>🚚 Fee:</strong> ₹${Number(order.delivery_fee || 0).toFixed(2)} | <strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
+        ${order.delivery_note ? `<p class="pending-order-note"><strong>📝 Note:</strong> ${escapeHTML(order.delivery_note)}</p>` : ""}
+        <ul class="pending-order-items">${itemsHtml}</ul>
+        <div class="pending-action-row">
+          ${actionButtonsHtml}
+          <button type="button" class="pending-wa-btn"
+            onclick="sendFeedbackLink('${escapeHTML(orderId)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">
+            💬 Feedback Link
+          </button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+async function rejectOrderFromModal(dbId, orderId) {
+  if (!confirm(`Order ${orderId} ni Reject cheyala?`)) return;
+  const { error } = await db
+    .from("orders")
+    .update({ order_status: "Rejected" })
+    .eq("id", dbId);
+
+  if (error) {
+    alert("Reject failed: " + error.message);
+    return;
+  }
+
+  showToast(`❌ ${orderId} Rejected!`);
+  loadPendingOrdersInIndex();
+}
+
+async function updateOrderStatusFromModal(dbId, orderId, newStatus, mobile, customerName) {
+  const { error } = await db
+    .from("orders")
+    .update({ order_status: newStatus })
+    .eq("id", dbId);
+
+  if (error) {
+    alert("Status update failed: " + error.message);
+    return;
+  }
+
+  showToast(`✅ ${orderId} moved to ${newStatus}!`);
+
+  if (newStatus === "Delivered") {
+    if (confirm(`Order ${orderId} Delivered ayyindhi! Customer ki WhatsApp lo Feedback link pampala?`)) {
+      sendFeedbackLink(orderId, mobile, customerName);
+    }
+  }
+
+  loadPendingOrdersInIndex();
+}
+
+function sendFeedbackLink(orderId, mobile, customerName) {
+  const feedbackUrl = `${window.location.origin}/feedback.html?orderId=${encodeURIComponent(orderId)}`;
+  const cleanMobile = String(mobile || "").replace(/\D/g, "");
+  const waNumber = cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile;
+  const message =
+    `Namaskaram ${customerName || "Customer"}! 🙏\n` +
+    `Satyanshi Food nundi mee order (*${orderId}*) bagundha?\n\n` +
+    `Dayachesi kinda link click chesi mee valuable feedback ivvandi (details type cheyalsina avasaram ledhu):\n` +
+    `${feedbackUrl}\n\n` +
+    `Thank you for supporting homemade Godavari foods! ❤️`;
+  if (waNumber) {
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, "_blank");
+  } else {
+    navigator.clipboard?.writeText(feedbackUrl);
+    alert("Customer mobile number ledhu. Feedback link copy ayyindhi:\n" + feedbackUrl);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Feedback | Satyanshi Food</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream: #fff4df;
+      --light: #fffaf0;
+      --gold: #d6a52b;
+      --gold-light: #f5d47a;
+      --gold-dark: #9a6b12;
+      --brown: #49351f;
+      --text: #59452e;
+      --green: #13733b;
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: var(--cream);
+      color: var(--brown);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header matching index.html */
+    header {
+      background: linear-gradient(135deg, #f8df9c, #fffaf0, #f5d47a);
+      padding: 14px 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 5px 18px #75551d30;
+      border-bottom: 3px solid var(--gold-dark);
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 12px; }
+    .logo-area img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid var(--gold-dark);
+      background: #fffaf0;
+    }
+    .logo-area h2 { font-size: 22px; color: #573b12; }
+    .logo-area p { font-size: 13px; color: #654719; margin-top: 3px; }
+
+    .back-btn {
+      background: #fffaf0;
+      color: #573b12;
+      border: 1px solid var(--gold-dark);
+      padding: 8px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .back-btn:hover { background: var(--gold-light); }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 620px;
+      margin: 28px auto;
+      background: var(--light);
+      padding: 26px;
+      border-radius: 18px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 8px 24px #79551a22;
+    }
+
+    .page-title {
+      text-align: center;
+      color: var(--gold-dark);
+      font-size: 25px;
+      margin-bottom: 6px;
+    }
+    .page-subtitle {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 22px;
+    }
+
+    /* Search Row */
+    .search-box {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #d6b96e;
+      background: #fff;
+      color: var(--brown);
+      font-family: Georgia, serif;
+      font-size: 15px;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px #f5d47a66;
+    }
+
+    .main-btn {
+      background: linear-gradient(135deg, #f5d47a, #d6a52b);
+      color: #49351f;
+      border: 1.5px solid var(--gold-dark);
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-family: Georgia, serif;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 10px #79551a25;
+      transition: transform 0.15s;
+      white-space: nowrap;
+    }
+    .main-btn:hover { transform: translateY(-1px); }
+    .full-btn { width: 100%; margin-top: 16px; }
+
+    /* Status Message */
+    .msg {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .msg.error { background: #fde8e8; color: #b00020; border: 1px solid #f5b7b1; }
+    .msg.success { background: #e8f5e9; color: var(--green); border: 1px solid #a5d6a7; }
+
+    /* Order Summary Banner */
+    .order-banner {
+      background: linear-gradient(135deg, #fff4df, #f8df9c80);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .order-banner strong { color: var(--gold-dark); }
+
+    .section-heading {
+      font-size: 16px;
+      color: #573b12;
+      margin: 20px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px dashed #d6b96e;
+    }
+
+    /* Item-wise Feedback Card */
+    .item-card {
+      background: #fff;
+      border: 1.5px solid #e3c87d;
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 3px 10px #79551a10;
+    }
+    .item-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .item-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: #573b12;
+    }
+    .item-qty {
+      background: #fff4df;
+      color: var(--gold-dark);
+      border: 1px solid #d6b96e;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* Interactive Stars */
+    .star-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 26px;
+      line-height: 1;
+      color: #dfd3ba;
+      cursor: pointer;
+      padding: 0 2px;
+      transition: transform 0.12s, color 0.12s;
+    }
+    .star-btn:hover { transform: scale(1.15); }
+    .star-btn.active { color: #f5a623; }
+    .star-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--gold-dark);
+      margin-left: 6px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #d6b96e;
+      background: #fffdf8;
+      color: var(--brown);
+      font-family: Georgia, serif;
+      font-size: 14px;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px #f5d47a55;
+    }
+
+    /* Overall Box */
+    .overall-box {
+      background: #fff4df;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+    .overall-box label {
+      display: block;
+      font-weight: bold;
+      color: #573b12;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    /* Saved Feedback Display */
+    .saved-card {
+      background: #fff;
+      border: 1.5px solid #d6b96e;
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-top: 10px;
+    }
+    .saved-stars {
+      color: #f5a623;
+      font-size: 18px;
+      letter-spacing: 2px;
+    }
+    .saved-meta {
+      font-size: 12px;
+      color: #654719;
+      margin-top: 8px;
+      text-align: right;
+    }
+
+    .hidden { display: none; }
+
+    footer {
+      margin-top: auto;
+      background: linear-gradient(135deg, #f5d47a, #d6a52b);
+      color: #49351f;
+      text-align: center;
+      padding: 18px;
+      font-size: 14px;
+      border-top: 3px solid var(--gold-dark);
+    }
+    footer span { color: #654719; font-weight: bold; }
+
+    @media (max-width: 600px) {
+      header { justify-content: center; text-align: center; }
+      .container { margin: 16px 12px; padding: 18px; }
+      .search-box { flex-direction: column; }
+      .search-box .main-btn { width: 100%; }
+      .logo-area img { width: 58px; height: 58px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-area">
+      <img src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg" alt="Satyanshi Food Logo">
+      <div>
+        <h2>Satyanshi Food</h2>
+        <p>Godavari Traditional Foods</p>
+      </div>
+    </div>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Order Feedback</h1>
+    <p class="page-subtitle">Rate each homemade item from your order & share your experience</p>
+
+    <div class="search-box">
+      <input type="text" id="orderIdInput" placeholder="Enter Order ID (e.g. SAT101 or 101)" />
+      <button type="button" id="loadBtn" class="main-btn">Load Order</button>
+    </div>
+
+    <div id="statusMsg" class="msg hidden"></div>
+
+    <!-- Order Summary -->
+    <div id="orderBanner" class="order-banner hidden">
+      <span><strong>Order:</strong> <span id="displayOrderId"></span></span>
+      <span><strong>Customer:</strong> <span id="displayCustomer"></span></span>
+    </div>
+
+    <!-- Item-wise Feedback Form -->
+    <form id="feedbackForm" class="hidden">
+      <h3 class="section-heading">⭐ Rate Each Item</h3>
+      <div id="itemCardsContainer"></div>
+
+      <div class="overall-box">
+        <label>Overall Order Experience & Packaging</label>
+        <div class="star-row" id="overallStarRow"></div>
+        <textarea id="overallComment" rows="3" placeholder="How was the packaging, delivery, and overall experience?" required></textarea>
+      </div>
+
+      <button type="submit" class="main-btn full-btn">✅ Save My Feedback</button>
+    </form>
+
+    <!-- Saved Feedback Display -->
+    <div id="savedFeedbackSection" class="hidden">
+      <h3 class="section-heading">✅ Your Saved Feedback</h3>
+      <div id="savedFeedbackContent"></div>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2026 Satyanshi Food | Godavari Traditional Foods</p>
+    <p style="margin-top:6px">Made with ❤️ | Powered by <span>Sandeep</span></p>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = "https://sinartfqfttxgnksqjjj.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpbmFydGZxZnR0eGdua3NxampqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5Mjg0OTAsImV4cCI6MjExMjUwNDQ5MH0.hSK70nr8ckaFeeIxjmsvB7LzbjPcAccOxPPyK-g9q6c";
+
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const STAR_LABELS = { 1: "Poor", 2: "Average", 3: "Good", 4: "Very Good", 5: "Excellent" };
+
+    let currentOrder = null;
+    let currentItems = [];
+    let itemRatings = [];
+    let overallRating = 5;
+
+    const orderIdInput = document.getElementById("orderIdInput");
+    const loadBtn = document.getElementById("loadBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const orderBanner = document.getElementById("orderBanner");
+    const displayOrderId = document.getElementById("displayOrderId");
+    const displayCustomer = document.getElementById("displayCustomer");
+    const itemCardsContainer = document.getElementById("itemCardsContainer");
+    const overallStarRow = document.getElementById("overallStarRow");
+    const feedbackForm = document.getElementById("feedbackForm");
+    const savedFeedbackSection = document.getElementById("savedFeedbackSection");
+    const savedFeedbackContent = document.getElementById("savedFeedbackContent");
+
+    function escapeHTML(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showMessage(text, type = "success") {
+      statusMsg.textContent = text;
+      statusMsg.className = `msg ${type}`;
+      statusMsg.classList.remove("hidden");
+    }
+
+    function hideMessage() {
+      statusMsg.classList.add("hidden");
+    }
+
+    // Build reusable interactive 5-star row
+    function renderStarRow(container, currentValue, onSelect) {
+      container.innerHTML = [1, 2, 3, 4, 5].map(num => `
+        <button type="button" class="star-btn ${num <= currentValue ? "active" : ""}" data-val="${num}" aria-label="${num} stars">★</button>
+      `).join("") + `<span class="star-label">${STAR_LABELS[currentValue] || ""}</span>`;
+
+      container.querySelectorAll(".star-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = Number(btn.dataset.val);
+          onSelect(val);
+          renderStarRow(container, val, onSelect);
+        });
+      });
+    }
+
+    // 1. Load Order Items by Order ID
+    loadBtn.addEventListener("click", async () => {
+      const rawId = orderIdInput.value.trim();
+      if (!rawId) {
+        showMessage("Please enter an Order ID.", "error");
+        return;
+      }
+
+      hideMessage();
+      orderBanner.classList.add("hidden");
+      feedbackForm.classList.add("hidden");
+      savedFeedbackSection.classList.add("hidden");
+
+      let { data, error } = await db
+        .from("orders")
+        .select("*")
+        .eq("order_id", rawId)
+        .maybeSingle();
+
+      if (!data) {
+        const numericId = rawId.replace(/^SAT/i, "");
+        if (/^\d+$/.test(numericId)) {
+          const res = await db
+            .from("orders")
+            .select("*")
+            .eq("id", Number(numericId))
+            .maybeSingle();
+          data = res.data;
+          error = res.error;
+        }
+      }
+
+      if (error || !data) {
+        showMessage("Order not found. Please check your Order ID.", "error");
+        return;
+      }
+
+      currentOrder = data;
+      let parsedItems = data.products || data.items || [];
+      if (typeof parsedItems === "string") {
+        try { parsedItems = JSON.parse(parsedItems); } catch (e) { parsedItems = []; }
+      }
+      currentItems = Array.isArray(parsedItems) ? parsedItems : [];
+      itemRatings = currentItems.map(() => 5);
+      overallRating = 5;
+
+      const shownId = data.order_id || ("SAT" + data.id);
+      displayOrderId.textContent = shownId;
+      displayCustomer.textContent = data.customer_name || data.name || "Valued Customer";
+      orderBanner.classList.remove("hidden");
+
+      renderItemCards();
+      renderStarRow(overallStarRow, overallRating, (val) => { overallRating = val; });
+
+      await loadSavedFeedback(shownId);
+    });
+
+    function renderItemCards() {
+      if (currentItems.length === 0) {
+        itemCardsContainer.innerHTML = `<div class="item-card">No individual items found for this order.</div>`;
+        return;
+      }
+
+      itemCardsContainer.innerHTML = currentItems.map((item, idx) => {
+        const name = item.product_name || item.name || item.title || "Item";
+        const weight = item.weight ? ` (${item.weight})` : "";
+        const qty = Number(item.quantity || item.qty || 1);
+        return `
+          <div class="item-card">
+            <div class="item-card-top">
+              <span class="item-name">${escapeHTML(name)}${escapeHTML(weight)}</span>
+              <span class="item-qty">Qty: ${qty}</span>
+            </div>
+            <div class="star-row" id="item-stars-${idx}"></div>
+            <textarea id="item-comment-${idx}" rows="2" placeholder="How was the taste, spice & freshness of ${escapeHTML(name)}?"></textarea>
+          </div>
+        `;
+      }).join("");
+
+      currentItems.forEach((_, idx) => {
+        const starEl = document.getElementById(`item-stars-${idx}`);
+        renderStarRow(starEl, itemRatings[idx], (val) => { itemRatings[idx] = val; });
+      });
+    }
+
+    // 2. Save Item-wise Feedback to Supabase
+    feedbackForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentOrder) return;
+
+      const orderId = currentOrder.order_id || ("SAT" + currentOrder.id);
+      const overallComment = document.getElementById("overallComment").value.trim();
+
+      const itemsWithFeedback = currentItems.map((item, idx) => ({
+        name: item.product_name || item.name || item.title || "Item",
+        weight: item.weight || "Standard",
+        quantity: Number(item.quantity || item.qty || 1),
+        rating: itemRatings[idx] || 5,
+        comment: (document.getElementById(`item-comment-${idx}`)?.value || "").trim()
+      }));
+
+      const { error } = await db
+        .from("order_feedback")
+        .insert([{
+          order_id: orderId,
+          customer_name: currentOrder.customer_name || currentOrder.name || "Customer",
+          rating: overallRating,
+          items_json: itemsWithFeedback,
+          comment: overallComment
+        }]);
+
+      if (error) {
+        showMessage("Error saving feedback: " + error.message, "error");
+        return;
+      }
+
+      showMessage("Thank you! Your item-wise feedback has been saved.", "success");
+      feedbackForm.classList.add("hidden");
+      await loadSavedFeedback(orderId);
+    });
+
+    // 3. Retrieve & Display Saved Feedback
+    async function loadSavedFeedback(orderId) {
+      const { data, error } = await db
+        .from("order_feedback")
+        .select("*")
+        .eq("order_id", orderId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (data && !error) {
+        const overallStars = "★".repeat(data.rating) + "☆".repeat(5 - data.rating);
+        const savedItems = Array.isArray(data.items_json) ? data.items_json : [];
+
+        const itemsHtml = savedItems.map(it => {
+          const r = Number(it.rating || data.rating || 5);
+          const stars = "★".repeat(r) + "☆".repeat(5 - r);
+          return `
+            <div class="saved-card">
+              <div class="item-card-top">
+                <span class="item-name">${escapeHTML(it.name || it.product_name || "Item")}${it.weight ? ` (${escapeHTML(it.weight)})` : ""}</span>
+                <span class="item-qty">Qty: ${Number(it.quantity || it.qty || 1)}</span>
+              </div>
+              <div class="saved-stars">${stars} <small style="color:#654719;font-size:13px;">(${r}/5)</small></div>
+              ${it.comment ? `<p style="margin-top:6px;font-size:14px;line-height:1.5;">${escapeHTML(it.comment)}</p>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        savedFeedbackContent.innerHTML = `
+          ${itemsHtml}
+          <div class="overall-box">
+            <strong style="color:#9a6b12;">Overall Order Experience</strong>
+            <div class="saved-stars" style="margin:6px 0;">${overallStars} <small style="color:#654719;font-size:13px;">(${data.rating}/5)</small></div>
+            <p style="font-size:14px;line-height:1.5;">${escapeHTML(data.comment || "")}</p>
+            <div class="saved-meta">Saved on ${new Date(data.created_at).toLocaleString("en-IN")}</div>
+          </div>
+        `;
+
+        savedFeedbackSection.classList.remove("hidden");
+        feedbackForm.classList.add("hidden");
+      } else {
+        savedFeedbackSection.classList.add("hidden");
+        feedbackForm.classList.remove("hidden");
+      }
+    }
+  </script>
+</body>
+</html>

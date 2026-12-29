@@ -1,0 +1,773 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Cart | Satyanshi Food</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  font-family:Georgia,serif;
+  background:#fff4df;
+  color:#063d24;
+}
+
+header{
+  background:linear-gradient(135deg,#063d24,#12652c);
+  color:#f8d66d;
+  text-align:center;
+  padding:22px 10px;
+}
+
+.container{
+  max-width:650px;
+  margin:20px auto;
+  padding:15px;
+}
+
+.cart-box,.discount-box{
+  background:#fff;
+  border:1px solid #e8d39a;
+  border-radius:12px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 3px 10px #00000010;
+}
+
+h2{margin-bottom:15px;color:#063d24}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  border-bottom:1px solid #eee0bd;
+  padding:13px 0;
+}
+
+.item-name{font-weight:bold}
+.item-price{margin-top:5px;color:#555}
+
+.qty button,.remove-btn{
+  border:0;
+  padding:7px 11px;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+.qty button{
+  background:#063d24;
+  color:white;
+}
+
+.remove-btn{
+  background:#b3261e;
+  color:white;
+  margin-top:6px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border:1px solid #c9b77e;
+  border-radius:7px;
+  font-size:16px;
+  margin:10px 0;
+}
+
+button.main-btn{
+  width:100%;
+  padding:13px;
+  border:0;
+  border-radius:7px;
+  background:#063d24;
+  color:#f8d66d;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.summary-row{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin:12px 0;
+}
+
+.discount{
+  color:#16803c;
+  font-weight:bold;
+}
+
+.total{
+  border-top:1px solid #ddd;
+  padding-top:13px;
+  font-size:20px;
+  font-weight:bold;
+}
+
+.offer-message{
+  background:#eaf7e9;
+  color:#12652c;
+  padding:12px;
+  border-radius:8px;
+  margin-bottom:12px;
+  line-height:1.6;
+}
+
+#message{
+  margin-top:10px;
+  font-weight:bold;
+}
+
+footer{
+  text-align:center;
+  padding:20px;
+  color:#765c20;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🛒 Satyanshi Food</h1>
+  <p>My Shopping Cart</p>
+</header>
+
+<div class="container">
+
+  <div class="cart-box">
+    <h2>My Cart Items</h2>
+    <div id="cartItems">Loading cart...</div>
+  </div>
+
+  <div class="discount-box">
+    <h2>🎁 Special Offers</h2>
+    <div id="offerMessage" class="offer-message">
+      Checking available offers...
+    </div>
+  </div>
+
+  <div class="discount-box">
+    <h2>🎟️ Apply Coupon</h2>
+    <input type="text" id="couponCode"
+           placeholder="Enter coupon code">
+    <button class="main-btn" onclick="applyCoupon()">
+      Apply Coupon
+    </button>
+    <div id="message"></div>
+  </div>
+
+  <div class="cart-box">
+    <h2>Price Details</h2>
+
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span id="subtotal">₹0</span>
+    </div>
+
+    <div class="summary-row">
+      <span>Special Offer Discount</span>
+      <span class="discount" id="offerDiscount">-₹0</span>
+    </div>
+
+    <div class="summary-row">
+      <span>Coupon Discount</span>
+      <span class="discount" id="couponDiscount">-₹0</span>
+    </div>
+
+    <div class="summary-row total">
+      <span>Final Total</span>
+      <span id="finalTotal">₹0</span>
+    </div>
+
+    <button class="main-btn" onclick="checkout()">
+      Proceed to Checkout
+    </button>
+  </div>
+
+</div>
+
+<footer>Powered by Sandeep ❤️</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase.js"></script>
+
+<script>
+
+let cart = [];
+let specialOffer = null;
+let offerDiscountAmount = 0;
+let couponDiscountAmount = 0;
+let appliedCoupon = null;
+let subtotalAmount = 0;
+let offerDiscountByItem = [];
+
+function money(value){
+  return "₹" + Number(value || 0).toFixed(2);
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
+  });
+}
+
+function getCart(){
+  try{
+    cart = JSON.parse(
+      localStorage.getItem("satyanshiCart") || "[]"
+    );
+
+    if(!Array.isArray(cart)) cart = [];
+
+  }catch(error){
+    cart = [];
+  }
+
+  cart = cart.map(item => ({
+    ...item,
+    price:Number(item.price) || 0,
+    quantity:Math.max(1,Number(item.quantity) || 1)
+  }));
+}
+
+function calculateSubtotal(){
+  return cart.reduce((sum,item)=>{
+    return sum + item.price * item.quantity;
+  },0);
+}
+
+function displayCart(){
+  getCart();
+
+  const container = document.getElementById("cartItems");
+
+  if(cart.length === 0){
+    container.innerHTML = "<p>Your cart is empty.</p>";
+
+    subtotalAmount = 0;
+    offerDiscountAmount = 0;
+    couponDiscountAmount = 0;
+    specialOffer = null;
+    appliedCoupon = null;
+    offerDiscountByItem = [];
+
+    updateSummary();
+
+    document.getElementById("offerMessage").textContent =
+      "Add products to your cart to check available offers.";
+
+    return;
+  }
+
+  container.innerHTML = cart.map((item,index)=>`
+    <div class="cart-item">
+      <div>
+        <div class="item-name">
+          ${escapeHTML(item.name)}
+        </div>
+
+        <div class="item-price">
+          ${money(item.price)} × ${item.quantity}
+        </div>
+
+        <div>
+          <b>${money(item.price * item.quantity)}</b>
+        </div>
+
+        <button class="remove-btn"
+                onclick="removeItem(${index})">
+          Remove
+        </button>
+      </div>
+
+      <div class="qty">
+        <button onclick="changeQty(${index},-1)">−</button>
+        <b>${item.quantity}</b>
+        <button onclick="changeQty(${index},1)">+</button>
+      </div>
+    </div>
+  `).join("");
+
+  subtotalAmount = calculateSubtotal();
+  updateSummary();
+}
+
+function changeQty(index,change){
+  getCart();
+
+  if(!cart[index]) return;
+
+  cart[index].quantity += change;
+
+  if(cart[index].quantity <= 0){
+    cart.splice(index,1);
+  }
+
+  saveCartAndRefresh();
+}
+
+function removeItem(index){
+  getCart();
+  cart.splice(index,1);
+  saveCartAndRefresh();
+}
+
+function saveCartAndRefresh(){
+  localStorage.setItem(
+    "satyanshiCart",
+    JSON.stringify(cart)
+  );
+
+  appliedCoupon = null;
+  couponDiscountAmount = 0;
+  specialOffer = null;
+  offerDiscountAmount = 0;
+  offerDiscountByItem = [];
+
+  localStorage.removeItem("satyanshiAppliedCoupon");
+
+  document.getElementById("message").textContent =
+    "Cart updated. Apply coupon again if needed.";
+
+  displayCart();
+  loadSpecialOffer();
+}
+
+function isDateValid(offer){
+  const now = new Date();
+
+  if(offer.start_date &&
+     new Date(offer.start_date) > now){
+    return false;
+  }
+
+  if(offer.end_date &&
+     new Date(offer.end_date) < now){
+    return false;
+  }
+
+  return true;
+}
+
+function isAllProductsOffer(offer){
+  const applies = String(offer.applies_to || "all")
+    .trim()
+    .toLowerCase()
+    .replace(/[_-]/g," ");
+
+  return applies === "all" ||
+         applies === "all products";
+}
+
+function calculateDiscount(type,value,amount){
+  value = Number(value) || 0;
+  amount = Number(amount) || 0;
+
+  if(type === "percentage" || type === "percent"){
+    return Math.min(amount,amount * value / 100);
+  }
+
+  return Math.min(amount,value);
+}
+
+async function loadSpecialOffer(){
+
+  if(!window.supabaseClient){
+    document.getElementById("offerMessage").textContent =
+      "Supabase connection not available. Check supabase.js.";
+    return;
+  }
+
+  getCart();
+  subtotalAmount = calculateSubtotal();
+
+  offerDiscountAmount = 0;
+  offerDiscountByItem = [];
+  specialOffer = null;
+
+  if(cart.length === 0){
+    updateSummary();
+    return;
+  }
+
+  try{
+
+    document.getElementById("offerMessage").textContent =
+      "Checking special offers...";
+
+    // Fetch active offers
+    const {data:offers,error:offerError} =
+      await window.supabaseClient
+        .from("offers")
+        .select("*")
+        .eq("is_active",true);
+
+    if(offerError) throw offerError;
+
+    const validOffers = (offers || []).filter(isDateValid);
+
+    if(validOffers.length === 0){
+
+      document.getElementById("offerMessage").textContent =
+        "No active special offers available.";
+
+      updateSummary();
+      return;
+    }
+
+    // Separate All Products and Selected Products offers
+    const allOffers = validOffers.filter(isAllProductsOffer);
+
+    const selectedOffers = validOffers.filter(
+      offer => !isAllProductsOffer(offer)
+    );
+
+    // Fetch products to match cart product names with IDs
+    const {data:products,error:productsError} =
+      await window.supabaseClient
+        .from("products")
+        .select("id,product_name");
+
+    if(productsError) throw productsError;
+
+    const productMap = {};
+
+    (products || []).forEach(product=>{
+      productMap[
+        String(product.product_name).trim().toLowerCase()
+      ] = product.id;
+    });
+
+    // Fetch selected offer product mappings
+    let mappings = [];
+
+    if(selectedOffers.length > 0){
+
+      const offerIds = selectedOffers.map(
+        offer => offer.id
+      );
+
+      const {data,error} = await window.supabaseClient
+        .from("offer_products")
+        .select("offer_id,product_id")
+        .in("offer_id",offerIds);
+
+      if(error) throw error;
+
+      mappings = data || [];
+    }
+
+    let messages = [];
+
+    // Calculate discount for each cart item
+    cart.forEach(item=>{
+
+      const cartProductId =
+        item.product_id ||
+        item.productId ||
+        item.id ||
+        productMap[
+          String(item.name).trim().toLowerCase()
+        ];
+
+      // Find offers eligible for this product
+      const eligibleOffers = [
+        ...allOffers,
+
+        ...selectedOffers.filter(offer=>
+          mappings.some(mapping=>
+            String(mapping.offer_id) === String(offer.id) &&
+            String(mapping.product_id) === String(cartProductId)
+          )
+        )
+      ];
+
+      let bestOffer = null;
+      let bestDiscount = 0;
+
+      eligibleOffers.forEach(offer=>{
+
+        const itemAmount = item.price * item.quantity;
+
+        const discount = calculateDiscount(
+          String(offer.discount_type || "").toLowerCase(),
+          offer.discount_value,
+          itemAmount
+        );
+
+        // Highest eligible offer discount for this item
+        if(discount > bestDiscount){
+          bestDiscount = discount;
+          bestOffer = offer;
+        }
+      });
+
+      offerDiscountByItem.push({
+        name:item.name,
+        discount:bestDiscount,
+        offer:bestOffer ? bestOffer.offer_name : null
+      });
+
+      offerDiscountAmount += bestDiscount;
+
+      if(bestOffer){
+
+        messages.push(
+          "<b>" + escapeHTML(item.name) + "</b>" +
+          "<br>" + escapeHTML(bestOffer.offer_name) +
+          " - Save " + money(bestDiscount)
+        );
+
+        if(!specialOffer){
+          specialOffer = bestOffer;
+        }
+      }
+
+    });
+
+    if(messages.length > 0){
+
+      document.getElementById("offerMessage").innerHTML =
+        "🎉 <b>Special Offers Applied!</b><br><br>" +
+        messages.join("<hr style='margin:8px 0;border:0;border-top:1px solid #c9dfc5'>");
+
+    }else{
+
+      document.getElementById("offerMessage").textContent =
+        "No matching special offer for your cart products.";
+
+    }
+
+    // Recalculate coupon after offer discount
+    if(appliedCoupon){
+
+      couponDiscountAmount = calculateDiscount(
+        String(appliedCoupon.discount_type || "").toLowerCase(),
+        appliedCoupon.discount_value,
+        Math.max(0,subtotalAmount - offerDiscountAmount)
+      );
+
+    }
+
+    updateSummary();
+
+  }catch(error){
+
+    console.error("Special offer error:",error);
+
+    document.getElementById("offerMessage").textContent =
+      "Offer error: " + error.message;
+
+  }
+}
+
+async function applyCoupon(){
+
+  const code = document.getElementById("couponCode")
+    .value.trim().toUpperCase();
+
+  const message = document.getElementById("message");
+
+  if(!code){
+    message.textContent = "Please enter coupon code.";
+    return;
+  }
+
+  if(!window.supabaseClient){
+    message.textContent = "Supabase connection not available.";
+    return;
+  }
+
+  getCart();
+  subtotalAmount = calculateSubtotal();
+
+  if(subtotalAmount <= 0){
+    message.textContent = "Your cart is empty.";
+    return;
+  }
+
+  try{
+
+    message.textContent = "Checking coupon...";
+
+    const {data,error} = await window.supabaseClient
+      .from("coupons")
+      .select("*")
+      .eq("coupon_code",code)
+      .eq("is_active",true)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    if(!data){
+      throw new Error("Invalid or inactive coupon code.");
+    }
+
+    const now = new Date();
+
+    if(data.start_date && new Date(data.start_date) > now){
+      throw new Error("Coupon is not active yet.");
+    }
+
+    if(data.end_date && new Date(data.end_date) < now){
+      throw new Error("Coupon has expired.");
+    }
+
+    if(data.maximum_uses !== null &&
+       data.maximum_uses !== undefined &&
+       Number(data.used_count) >= Number(data.maximum_uses)){
+
+      throw new Error("Coupon usage limit reached.");
+
+    }
+
+    const amountAfterOffer = Math.max(
+      0,subtotalAmount - offerDiscountAmount
+    );
+
+    if(amountAfterOffer < Number(data.minimum_order || 0)){
+
+      throw new Error(
+        "Minimum order amount is " + money(data.minimum_order)
+      );
+
+    }
+
+    const discount = calculateDiscount(
+      String(data.discount_type || "").toLowerCase(),
+      data.discount_value,
+      amountAfterOffer
+    );
+
+    if(discount <= 0){
+      throw new Error("Coupon discount is zero.");
+    }
+
+    appliedCoupon = data;
+    couponDiscountAmount = discount;
+
+    localStorage.setItem(
+      "satyanshiAppliedCoupon",
+      JSON.stringify({
+        coupon_code:data.coupon_code,
+        discount_type:data.discount_type,
+        discount_value:data.discount_value,
+        discount:discount
+      })
+    );
+
+    message.textContent =
+      "Coupon applied successfully! You save " +
+      money(discount) + ".";
+
+    updateSummary();
+
+  }catch(error){
+
+    appliedCoupon = null;
+    couponDiscountAmount = 0;
+
+    localStorage.removeItem("satyanshiAppliedCoupon");
+
+    updateSummary();
+
+    message.textContent = error.message;
+
+  }
+}
+
+function updateSummary(){
+
+  const totalDiscount =
+    offerDiscountAmount + couponDiscountAmount;
+
+  const finalAmount = Math.max(
+    0,subtotalAmount - totalDiscount
+  );
+
+  document.getElementById("subtotal").textContent =
+    money(subtotalAmount);
+
+  document.getElementById("offerDiscount").textContent =
+    "-" + money(offerDiscountAmount);
+
+  document.getElementById("couponDiscount").textContent =
+    "-" + money(couponDiscountAmount);
+
+  document.getElementById("finalTotal").textContent =
+    money(finalAmount);
+}
+
+function checkout(){
+
+  getCart();
+
+  if(cart.length === 0){
+    alert("Your cart is empty!");
+    return;
+  }
+
+  const finalTotal = Math.max(
+    0,
+    subtotalAmount -
+    offerDiscountAmount -
+    couponDiscountAmount
+  );
+
+  const checkoutData = {
+
+    subtotal:subtotalAmount,
+
+    offer_discount:offerDiscountAmount,
+
+    offer_name:specialOffer
+      ? specialOffer.offer_name
+      : null,
+
+    coupon_discount:couponDiscountAmount,
+
+    coupon:appliedCoupon
+      ? appliedCoupon.coupon_code
+      : null,
+
+    discount:
+      offerDiscountAmount + couponDiscountAmount,
+
+    finalTotal:finalTotal
+
+  };
+
+  localStorage.setItem(
+    "satyanshiCheckout",
+    JSON.stringify(checkoutData)
+  );
+
+  window.location.href = "booking.html";
+}
+
+document.addEventListener("DOMContentLoaded",async function(){
+
+  displayCart();
+
+  await loadSpecialOffer();
+
+});
+
+</script>
+
+</body>
+</html>
+
