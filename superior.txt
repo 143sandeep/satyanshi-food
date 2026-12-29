@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satyanshi Food Superior Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Georgia, serif;
+            background: #fff4df;
+            color: #063d24
+        }
+
+        header {
+            background: #063d24;
+            color: #f5d47a;
+            padding: 22px;
+            text-align: center
+        }
+
+        header p {
+            margin: 8px;
+            color: #fff4df
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px
+        }
+
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px
+        }
+
+        .tab-btn {
+            padding: 11px 18px;
+            background: #fff;
+            color: #063d24;
+            border: 2px solid #c9a23f;
+            border-radius: 9px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer
+        }
+
+        .tab-btn.active {
+            background: #063d24;
+            color: #f5d47a
+        }
+
+        .tab-content {
+            display: none
+        }
+
+        .tab-content.active {
+            display: block
+        }
+
+        button {
+            padding: 9px 14px;
+            background: #063d24;
+            color: #f5d47a;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-family: Georgia, serif;
+            font-size: 12px
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: not-allowed
+        }
+
+        .logout {
+            margin: 8px
+        }
+
+        .panel,
+        .orders {
+            background: #fff;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px #0001
+        }
+
+        .panel h2,
+        .orders h2 {
+            margin-bottom: 15px
+        }
+
+        .panel-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px
+        }
+
+        .panel-head h2,
+        .panel-head h3 {
+            margin: 0
+        }
+
+        .date-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: end
+        }
+
+        .date-field {
+            flex: 1;
+            min-width: 150px
+        }
+
+        .date-field label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: #063d24
+        }
+
+        .date-field input,
+        .date-field select {
+            width: 100%;
+            padding: 9px;
+            border: 1px solid #c9a23f;
+            border-radius: 7px;
+            font-family: Georgia, serif;
+            background: #fffdf8;
+            color: #063d24
+        }
+
+        .date-info {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #12613a;
+            font-weight: bold
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px
+        }
+
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 14px
+        }
+
+        .week-box {
+            background: #fff8e9;
+            border: 1px solid #ead9ae;
+            border-radius: 10px;
+            padding: 14px
+        }
+
+        .week-box h3 {
+            font-size: 14px;
+            margin-bottom: 8px
+        }
+
+        .week-box strong {
+            font-size: 21px;
+            color: #12613a
+        }
+
+        .week-box p {
+            font-size: 13px;
+            margin-top: 6px
+        }
+
+        .target-amount {
+            font-size: 27px;
+            font-weight: bold;
+            color: #12613a;
+            margin: 8px 0
+        }
+
+        .progress {
+            height: 15px;
+            background: #eee;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 12px 0
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background: #16834a;
+            transition: width .3s
+        }
+
+        .status {
+            font-weight: bold;
+            margin-top: 8px
+        }
+
+        .green {
+            color: #16834a
+        }
+
+        .red {
+            color: #c0392b
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 25px
+        }
+
+        .card {
+            background: #fff;
+            padding: 18px 10px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px #0001;
+            cursor: pointer;
+            border: 2px solid transparent;
+            font-family: Georgia, serif
+        }
+
+        .card h3 {
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #063d24
+        }
+
+        .card strong {
+            font-size: 24px;
+            color: #12613a
+        }
+
+        .card.active {
+            border-color: #c9a23f;
+            background: #fff8e9
+        }
+
+        .filter-title {
+            margin-top: 8px;
+            color: #12613a;
+            font-size: 14px
+        }
+
+        .table-wrap {
+            overflow-x: auto
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+            margin-top: 15px
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 13px
+        }
+
+        th {
+            background: #063d24;
+            color: #f5d47a
+        }
+
+        select {
+            padding: 8px;
+            border: 1px solid #c9a23f;
+            border-radius: 6px;
+            background: #fff;
+            color: #063d24
+        }
+
+        .accept-btn {
+            background: #16834a;
+            color: #fff;
+            margin: 2px
+        }
+
+        .reject-btn {
+            background: #c0392b;
+            color: #fff;
+            margin: 2px
+        }
+
+        .ship-btn {
+            background: #8a5a00;
+            color: #fff8e9;
+            margin: 2px
+        }
+
+        .view-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: #d4edda;
+            color: #12613a;
+            font-weight: bold
+        }
+
+        .unpaid-select {
+            background: #fff0d0;
+            color: #8a5a00;
+            font-weight: bold
+        }
+
+        #message {
+            padding: 12px 0
+        }
+
+        .exp-msg {
+            margin-top: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #12613a
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 20px
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 360px;
+            background: #fff8e9;
+            border: 3px solid #c9a23f;
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 8px 30px #0005
+        }
+
+        .modal-icon {
+            font-size: 38px;
+            margin-bottom: 12px
+        }
+
+        .modal-box h2 {
+            color: #063d24;
+            margin-bottom: 12px;
+            font-size: 21px
+        }
+
+        .modal-box p {
+            color: #4b4b4b;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 22px
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px
+        }
+
+        .modal-buttons button {
+            min-width: 95px;
+            padding: 11px 20px;
+            font-size: 15px;
+            font-weight: bold
+        }
+
+        .yes-btn {
+            background: #16834a;
+            color: #fff
+        }
+
+        .no-btn {
+            background: #c0392b;
+            color: #fff
+        }
+
+        @media(max-width:850px) {
+
+            .cards,
+            .report-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+        }
+
+        @media(max-width:500px) {
+            .container {
+                padding: 12px
+            }
+
+            .panel,
+            .orders {
+                padding: 13px
+            }
+
+            .week-grid,
+            .report-grid {
+                grid-template-columns: 1fr
+            }
+
+            .cards {
+                gap: 9px
+            }
+        }
+    </style>
+</head>
+
+<body style="display:none" id="superiorBody">
+
+    <header>
+        <h1>🧭 Satyanshi Food</h1>
+        <p id="superiorHeaderInfo">Superior Dashboard (Order Status, Reports & Expenses)</p>
+        <button type="button" class="logout" onclick="logout()">Logout</button>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="switchTab('ordersTab',this)">🛒 Orders &
+                Reports</button>
+            <button type="button" class="tab-btn" onclick="switchTab('expensesTab',this)">🛡️ Admin & Superior
+                Expenses</button>
+            <button type="button" class="tab-btn" onclick="switchTab('reviewsTab',this)">⭐ Customer Reviews</button>
+            <button type="button" class="tab-btn" onclick="switchTab('customersTab',this)">🧑‍💼 Customers (View
+                Only)</button>
+        </div>
+
+        <!-- TAB 1: ORDERS & ADMIN REPORTS -->
+        <div id="ordersTab" class="tab-content active">
+            <div class="panel">
+                <h2>📆 Date Range</h2>
+                <div class="date-bar">
+                    <div class="date-field"><label for="fromDate">From Date</label><input type="date" id="fromDate">
+                    </div>
+                    <div class="date-field"><label for="toDate">To Date</label><input type="date" id="toDate"></div>
+                    <button type="button" onclick="applyDateRange()">Apply</button>
+                    <button type="button" style="background:#b58a26;color:#123b1b;font-weight:bold"
+                        onclick="setQuickRange(7)">Last 7 Days</button>
+                    <button type="button" style="background:#b58a26;color:#123b1b;font-weight:bold"
+                        onclick="setQuickRange(30)">Last 30 Days</button>
+                    <button type="button" onclick="loadAllOrdersRange()">All Dates</button>
+                </div>
+                <div class="date-info" id="dateRangeInfo"></div>
+            </div>
+
+            <div class="panel">
+                <h2>📊 Sales Summary</h2>
+                <div class="week-grid">
+                    <div class="week-box">
+                        <h3>Today's Sales</h3><strong id="todaySales">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>This Month Sales</h3><strong id="monthSales">₹0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>🎯 Weekly Sales Target</h2>
+                <p>This Week Target</p>
+                <div class="target-amount" id="weeklyTarget">₹3,000</div>
+                <p>Current Week Sales</p>
+                <div class="target-amount" id="weeklySales">₹0</div>
+                <div class="progress">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText">0% Completed</p>
+                <p class="status" id="targetStatus">Target Not Reached</p>
+                <p id="nextTarget" style="margin-top:10px"></p>
+            </div>
+
+            <div class="panel">
+                <h2>📅 Last 4 Weeks Report</h2>
+                <div class="week-grid" id="fourWeeks"></div>
+            </div>
+
+            <div class="cards">
+                <button class="card active" onclick="showOrders('All',this)">
+                    <h3>Total Orders</h3><strong id="totalOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Pending',this)">
+                    <h3>Pending</h3><strong id="pendingOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Accepted',this)">
+                    <h3>Accepted</h3><strong id="acceptedOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Ready to Ship',this)">
+                    <h3>Ready to Ship</h3><strong id="readyOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Shipped',this)">
+                    <h3>Shipped</h3><strong id="shippedOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Out for Delivery',this)">
+                    <h3>Out for Delivery</h3><strong id="outOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Delivered',this)">
+                    <h3>Delivered</h3><strong id="deliveredOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Rejected',this)">
+                    <h3>Rejected</h3><strong id="rejectedOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Monthly',this)">
+                    <h3>Monthly Orders</h3><strong id="monthlyOrders">0</strong>
+                </button>
+                <button class="card" onclick="showOrders('Yearly',this)">
+                    <h3>Yearly Orders</h3><strong id="yearlyOrders">0</strong>
+                </button>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>🧾 Date-Range Orders Report</h2>
+                    <button type="button" style="background:#b58a26;color:#123b1b;font-weight:bold"
+                        onclick="exportDateReportCSV()">⬇ Export CSV</button>
+                </div>
+                <div class="report-grid">
+                    <div class="week-box">
+                        <h3>Done (Delivered)</h3><strong id="rptDoneCount">0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Pending Orders</h3><strong id="rptPendingCount">0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Total Price</h3><strong id="rptTotalPrice">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Discount Amount</h3><strong id="rptDiscountAmount">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Net Pay (Paid Only)</h3><strong id="rptNetPay">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Receivable (Unpaid)</h3><strong id="rptReceivable">₹0</strong>
+                    </div>
+                </div>
+                <div class="week-box">
+                    <h3>Items Sold (Selected Dates)</h3>
+                    <p id="rptItemNames" style="font-size:14px;color:#063d24">-</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>🗓️ Yearly Report (Jan – Dec)</h2>
+                    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                        <div class="date-field" style="min-width:130px;flex:0"><select id="reportYear"
+                                onchange="renderYearReport()"></select></div>
+                        <button type="button" style="background:#b58a26;color:#123b1b;font-weight:bold"
+                            onclick="exportYearReportCSV()">⬇ Export Year CSV</button>
+                    </div>
+                </div>
+                <div class="report-grid">
+                    <div class="week-box">
+                        <h3>Year Total Orders</h3><strong id="yrOrdersCount">0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Year Done / Pending</h3><strong id="yrDonePending">0 / 0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Year Total Price</h3><strong id="yrTotalPrice">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Year Discount</h3><strong id="yrDiscount">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Year Net Pay (Paid Only)</h3><strong id="yrNetPay">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Year Receivable (Unpaid)</h3><strong id="yrReceivable">₹0</strong>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Orders</th>
+                                <th>Done</th>
+                                <th>Pending</th>
+                                <th>Total Price</th>
+                                <th>Discount</th>
+                                <th>Net Pay (Paid)</th>
+                                <th>Receivable</th>
+                                <th>Items</th>
+                            </tr>
+                        </thead>
+                        <tbody id="yearMonthRows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="orders">
+                <h2>🛒 Customer Orders (Status Change Enabled)</h2>
+                <div class="filter-title" id="filterTitle">Showing All Orders</div>
+                <div id="message">Loading orders...</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Mobile</th>
+                                <th>Products</th>
+                                <th>Total</th>
+                                <th>Order Action</th>
+                                <th>Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: SUPERIOR & ADMIN EXPENSES (ADD + SUMMARY) -->
+        <div id="expensesTab" class="tab-content">
+            <div class="panel">
+                <h2>➕ Add Superior / Admin Expense</h2>
+                <form id="expenseForm" onsubmit="addExpense(event)">
+                    <div class="date-bar">
+                        <div class="date-field">
+                            <label for="expDate">Date</label>
+                            <input type="date" id="expDate" required>
+                        </div>
+                        <div class="date-field" style="min-width:210px">
+                            <label for="expEmployeeSelect">Select Employee (Superior / Admin)</label>
+                            <select id="expEmployeeSelect" onchange="onEmployeeSelectChange()">
+                                <option value="">-- Loading Employees --</option>
+                            </select>
+                        </div>
+                        <div class="date-field">
+                            <label for="expRole">Role</label>
+                            <select id="expRole">
+                                <option value="Superior">Superior</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div class="date-field" id="customNameField" style="display:none">
+                            <label for="expName">Custom Name</label>
+                            <input type="text" id="expName" placeholder="Enter employee name">
+                        </div>
+                        <div class="date-field">
+                            <label for="expAmount">Amount (₹)</label>
+                            <input type="number" id="expAmount" min="1" step="0.01" required placeholder="0">
+                        </div>
+                        <div class="date-field">
+                            <label for="expStatus">Payment Status</label>
+                            <select id="expStatus">
+                                <option value="Paid">Paid</option>
+                                <option value="Unpaid">Unpaid</option>
+                            </select>
+                        </div>
+                        <div class="date-field" style="flex:2;min-width:220px">
+                            <label for="expNote">Note</label>
+                            <input type="text" id="expNote" placeholder="Packaging, transport, etc.">
+                        </div>
+                        <button type="submit" id="expSubmitBtn">Save Expense</button>
+                    </div>
+                </form>
+                <div class="exp-msg" id="expMessage"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>🛡️ Admin & Superior Expenses Summary</h2>
+                    <button type="button" style="background:#b58a26;color:#123b1b;font-weight:bold"
+                        onclick="exportAdminExpenseCSV()">⬇ Export CSV</button>
+                </div>
+                <div class="report-grid">
+                    <div class="week-box">
+                        <h3>Entries (Range)</h3><strong id="admExpCount">0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Paid Total</h3><strong id="admExpPaid">₹0</strong>
+                    </div>
+                    <div class="week-box">
+                        <h3>Unpaid Total</h3><strong id="admExpUnpaid">₹0</strong>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Superior / Admin Name</th>
+                                <th>Entries</th>
+                                <th>Paid Amount</th>
+                                <th>Unpaid Amount</th>
+                                <th>Total Sum</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminWiseSummaryRows"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>📄 Recent Expense Entries (Selected Date Range)</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Name</th>
+                                <th>Note</th>
+                                <th>Status</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseEntriesRows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: REVIEWS (VIEW ONLY) -->
+        <div id="reviewsTab" class="tab-content">
+            <div class="orders">
+                <h2>⭐ Customer Reviews (View Only)</h2>
+                <div id="reviewMessage">Loading reviews...</div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Rating</th>
+                                <th>Review</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reviewList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CUSTOMERS (VIEW ONLY, NO CREATE/UPDATE/DELETE) -->
+        <div id="customersTab" class="tab-content">
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>🧑‍💼 Customers (View Only)</h2><button type="button" onclick="loadCustomers()">↻
+                        Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Mobile</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerRows"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <div class="modal-icon">🧭</div>
+            <h2>Confirm Action</h2>
+            <p id="confirmMessage">Are you sure?</p>
+            <div class="modal-buttons"><button class="yes-btn" id="confirmYes">Yes</button><button class="no-btn"
+                    id="confirmNo">No</button></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script>
+        const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const DEFAULT_RANGE_DAYS = 7, START_TARGET = 3000, NEXT_TARGET = 4000, START_KEY = "satyanshiWeeklyStart";
+        const NEXT_STAGE_MAP = { "Accepted": { label: "Ready to Ship", nextStatus: "Ready to Ship" }, "Ready to Ship": { label: "Ship", nextStatus: "Shipped" }, "Shipped": { label: "Out for Delivery", nextStatus: "Out for Delivery" }, "Out for Delivery": { label: "Mark Delivered", nextStatus: "Delivered" } };
+
+        let allOrders = [], yearOrders = [], adminExpenses = [], staffEmployees = [], currentFilter = "All", showAllDates = false, currentUserEmail = "", currentUserRole = "superior", currentUserName = "";
+
+        function switchTab(id, btn) { document.querySelectorAll(".tab-content").forEach(e => e.classList.remove("active")); document.querySelectorAll(".tab-btn").forEach(e => e.classList.remove("active")); document.getElementById(id).classList.add("active"); if (btn) btn.classList.add("active"); }
+        function showConfirm(msg) { return new Promise(r => { const m = document.getElementById("confirmModal"), t = document.getElementById("confirmMessage"), y = document.getElementById("confirmYes"), n = document.getElementById("confirmNo"); t.textContent = msg; m.style.display = "flex"; const done = v => { m.style.display = "none"; y.onclick = null; n.onclick = null; r(v); }; y.onclick = () => done(true); n.onclick = () => done(false); }); }
+
+        async function checkSuperiorAccess() {
+            if (typeof supabaseClient === "undefined") { window.location.href = "admin-login.html"; return false; }
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error || !data.session) { window.location.href = "admin-login.html"; return false; }
+
+            const user = data.session.user;
+            const email = (user.email || "").toLowerCase();
+            currentUserEmail = email;
+            const metaRole = String(user.user_metadata?.account_type || "").toLowerCase();
+
+            let profile = null;
+            const byId = await supabaseClient.from("customer_profiles").select("email,full_name,account_type").eq("id", user.id).maybeSingle();
+            profile = byId.data;
+            if (!profile) {
+                const byEmail = await supabaseClient.from("customer_profiles").select("email,full_name,account_type").ilike("email", email).maybeSingle();
+                profile = byEmail.data;
+            }
+
+            const role = String(profile?.account_type || metaRole || "").toLowerCase();
+            if (!["superior", "admin"].includes(role)) {
+                alert(`Superior access denied (detected role: ${role || "none"}).`);
+                window.location.href = "index.html";
+                return false;
+            }
+
+            currentUserRole = role;
+            currentUserName = profile?.full_name || email;
+            document.getElementById("expRole").value = role === "admin" ? "Admin" : "Superior";
+            document.getElementById("superiorHeaderInfo").innerText = `${role.toUpperCase()} Dashboard • ${currentUserName} (Order Status, Reports & Expenses)`;
+            document.getElementById("superiorBody").style.display = "block";
+            return true;
+        }
+
+        async function logout() { await supabaseClient.auth.signOut(); window.location.href = "admin-login.html"; }
+        function toInputDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+        function initDefaultDates() { const t = new Date(), f = new Date(); f.setDate(t.getDate() - DEFAULT_RANGE_DAYS); document.getElementById("fromDate").value = toInputDate(f); document.getElementById("toDate").value = toInputDate(t); document.getElementById("expDate").value = toInputDate(t); }
+        function localDateKey(d) { return toInputDate(d); }
+        function getOrderDate(o) { if (!o.created_at) return null; const d = new Date(o.created_at); return Number.isNaN(d.getTime()) ? null : d; }
+        function isDateKeyInRange(k) { if (showAllDates) return true; const f = document.getElementById("fromDate").value, t = document.getElementById("toDate").value; return Boolean(k && (!f || k >= f) && (!t || k <= t)); }
+        function isOrderInSelectedRange(o) { const d = getOrderDate(o); return isDateKeyInRange(d ? localDateKey(d) : null); }
+        function getStatus(o) { return o.order_status || "Pending"; }
+        function isPaid(o) { return String(o.payment_status || "").toLowerCase() === "paid"; }
+        function rupees(a) { return "₹" + Number(a).toLocaleString("en-IN", { maximumFractionDigits: 2 }); }
+        function getOrderDiscount(o) { const e = Number(o.discount_amount || 0); if (e > 0) return e; const c = Number(o.offer_discount || 0) + Number(o.coupon_discount || 0); if (c > 0) return c; const s = Number(o.subtotal_amount || 0), t = Number(o.total_amount || 0); return s > t ? s - t : 0; }
+        function formatProducts(o) { return Array.isArray(o.products) ? o.products.map(p => `${p.name || p.product_name || "Product"} × ${p.quantity || 1}`).join(", ") : "No products"; }
+        function getSales(os) { return os.reduce((s, o) => getStatus(o) === "Rejected" ? s : s + Number(o.total_amount || 0), 0); }
+        function getMonday(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); const day = x.getDay(); x.setDate(x.getDate() - (day === 0 ? 6 : day - 1)); return x; }
+        function getStartMonday() { let s = localStorage.getItem(START_KEY); if (!s) { s = localDateKey(getMonday(new Date())); localStorage.setItem(START_KEY, s); } const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+
+        function buildWeeklyReport() {
+            const src = yearOrders.length ? yearOrders : allOrders, curM = getMonday(new Date()), startM = getStartMonday();
+            let weeks = [], target = START_TARGET;
+            for (let w = new Date(startM); w <= curM; w.setDate(w.getDate() + 7)) {
+                const s = new Date(w), e = new Date(w); e.setDate(e.getDate() + 7);
+                const sales = src.reduce((sum, o) => { const d = getOrderDate(o); if (!d || getStatus(o) === "Rejected") return sum; return (d >= s && d < e) ? sum + Number(o.total_amount || 0) : sum; }, 0);
+                const reached = sales >= target;
+                weeks.push({ start: s, end: e, sales, target, reached, current: localDateKey(s) === localDateKey(curM) });
+                target = reached ? NEXT_TARGET : START_TARGET;
+            }
+            return weeks;
+        }
+
+        function updateSalesDashboard() {
+            const now = new Date(), today = localDateKey(now), src = yearOrders.length ? yearOrders : allOrders;
+            document.getElementById("todaySales").innerText = rupees(getSales(src.filter(o => { const d = getOrderDate(o); return d && localDateKey(d) === today; })));
+            document.getElementById("monthSales").innerText = rupees(getSales(src.filter(o => { const d = getOrderDate(o); return d && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); })));
+            const weeks = buildWeeklyReport(), cur = weeks[weeks.length - 1], target = cur ? cur.target : START_TARGET, sales = cur ? cur.sales : 0, reached = sales >= target;
+            document.getElementById("weeklyTarget").innerText = rupees(target);
+            document.getElementById("weeklySales").innerText = rupees(sales);
+            const pct = target > 0 ? Math.min(100, (sales / target) * 100) : 0;
+            document.getElementById("progressFill").style.width = pct + "%";
+            document.getElementById("progressText").innerText = Math.floor(pct) + "% Completed";
+            const st = document.getElementById("targetStatus"); st.innerText = reached ? "✅ Target Reached!" : "⏳ Target Not Reached"; st.className = "status " + (reached ? "green" : "red");
+            document.getElementById("nextTarget").innerText = "Next Week Target: " + rupees(reached ? NEXT_TARGET : START_TARGET);
+            const box = document.getElementById("fourWeeks"); box.innerHTML = "";
+            weeks.slice(-4).reverse().forEach((w, i) => { const div = document.createElement("div"); div.className = "week-box"; div.innerHTML = `<h3>${w.current ? "Current Week" : "Week " + (4 - i)}</h3><p>${localDateKey(w.start)} to ${localDateKey(new Date(w.end.getTime() - 86400000))}</p><strong>${rupees(w.sales)}</strong><p>Target: ${rupees(w.target)}</p><p>${w.reached ? "✅ Reached" : "❌ Not Reached"}</p>`; box.appendChild(div); });
+        }
+
+        function summarizeOrders(os) {
+            let orderCount = 0, doneCount = 0, pendingCount = 0, totalPrice = 0, discountAmount = 0, netPayPaid = 0, receivableUnpaid = 0;
+            const itemMap = new Map();
+            os.forEach(o => { if (getStatus(o) === "Rejected") return; orderCount++; const st = getStatus(o), amt = Number(o.total_amount || 0); if (st === "Delivered") doneCount++; if (st === "Pending") pendingCount++; totalPrice += amt; discountAmount += getOrderDiscount(o); if (isPaid(o)) netPayPaid += amt; else receivableUnpaid += amt; if (Array.isArray(o.products)) o.products.forEach(p => { const n = p.name || p.product_name || "Product"; itemMap.set(n, (itemMap.get(n) || 0) + Number(p.quantity || 1)); }); });
+            return { orderCount, doneCount, pendingCount, totalPrice, discountAmount, netPayPaid, receivableUnpaid, itemSummary: Array.from(itemMap.entries()).map(([n, q]) => `${n} × ${q}`).join(", ") };
+        }
+
+        function buildDateRangeReport() { const r = summarizeOrders(allOrders.filter(isOrderInSelectedRange)); document.getElementById("rptDoneCount").innerText = r.doneCount; document.getElementById("rptPendingCount").innerText = r.pendingCount; document.getElementById("rptTotalPrice").innerText = rupees(r.totalPrice); document.getElementById("rptDiscountAmount").innerText = rupees(r.discountAmount); document.getElementById("rptNetPay").innerText = r.netPayPaid > 0 ? rupees(r.netPayPaid) : "₹0 (No Paid Orders)"; document.getElementById("rptReceivable").innerText = rupees(r.receivableUnpaid); document.getElementById("rptItemNames").innerText = r.itemSummary || "No items in selected dates"; return r; }
+        function populateYearOptions() { const s = document.getElementById("reportYear"), c = new Date().getFullYear(), p = Number(s.value) || c, ys = new Set([c]); yearOrders.forEach(o => { const d = getOrderDate(o); if (d) ys.add(d.getFullYear()); }); s.innerHTML = ""; Array.from(ys).sort((a, b) => b - a).forEach(y => { const o = document.createElement("option"); o.value = y; o.textContent = y; s.appendChild(o); }); s.value = ys.has(p) ? p : c; }
+        function getYearMonthBreakdown(y) { const rows = yearOrders.filter(o => { const d = getOrderDate(o); return d && d.getFullYear() === y; }); return { yearSummary: summarizeOrders(rows), months: MONTH_NAMES.map((name, i) => ({ month: name, ...summarizeOrders(rows.filter(o => { const d = getOrderDate(o); return d && d.getMonth() === i; })) })) }; }
+        function renderYearReport() { const y = Number(document.getElementById("reportYear").value) || new Date().getFullYear(), { yearSummary, months } = getYearMonthBreakdown(y); document.getElementById("yrOrdersCount").innerText = yearSummary.orderCount; document.getElementById("yrDonePending").innerText = `${yearSummary.doneCount} / ${yearSummary.pendingCount}`; document.getElementById("yrTotalPrice").innerText = rupees(yearSummary.totalPrice); document.getElementById("yrDiscount").innerText = rupees(yearSummary.discountAmount); document.getElementById("yrNetPay").innerText = yearSummary.netPayPaid > 0 ? rupees(yearSummary.netPayPaid) : "₹0 (No Paid Orders)"; document.getElementById("yrReceivable").innerText = rupees(yearSummary.receivableUnpaid); const tb = document.getElementById("yearMonthRows"); tb.innerHTML = ""; months.forEach(m => { const tr = document.createElement("tr");[`${m.month} ${y}`, m.orderCount, m.doneCount, m.pendingCount, rupees(m.totalPrice), rupees(m.discountAmount), m.netPayPaid > 0 ? rupees(m.netPayPaid) : "₹0", rupees(m.receivableUnpaid), m.itemSummary || "-"].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); tb.appendChild(tr); }); }
+        function exportDateReportCSV() { const r = buildDateRangeReport(), f = showAllDates ? "all" : (document.getElementById("fromDate").value || "start"), t = showAllDates ? "all" : (document.getElementById("toDate").value || "end"); const csv = [["From", "To", "Done", "Pending", "Total", "Discount", "Net Pay", "Receivable", "Items"], [f, t, r.doneCount, r.pendingCount, r.totalPrice, r.discountAmount, r.netPayPaid, r.receivableUnpaid, `"${r.itemSummary.replace(/"/g, '""')}"`]].map(x => x.join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `superior-report-${f}-to-${t}.csv`; a.click(); }
+        function exportYearReportCSV() { const y = Number(document.getElementById("reportYear").value) || new Date().getFullYear(), { months } = getYearMonthBreakdown(y); const csv = [["Month", "Orders", "Done", "Pending", "Total", "Discount", "Net Pay", "Receivable", "Items"], ...months.map(m => [`${m.month} ${y}`, m.orderCount, m.doneCount, m.pendingCount, m.totalPrice, m.discountAmount, m.netPayPaid, m.receivableUnpaid, `"${(m.itemSummary || "").replace(/"/g, '""')}"`])].map(x => x.join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `superior-year-${y}.csv`; a.click(); }
+        function showOrders(f, b) { currentFilter = f; document.querySelectorAll(".cards .card").forEach(c => c.classList.remove("active")); if (b) b.classList.add("active"); displayOrders(); }
+
+        async function updateOrderStatus(order, ns) {
+            const cs = getStatus(order);
+            if (cs === "Delivered" || cs === "Rejected") return alert("Final order is view-only.");
+            if (cs === "Pending" && !["Accepted", "Rejected"].includes(ns)) return alert("Accept or Reject first.");
+            if (ns === "Delivered" && !isPaid(order)) return alert("Mark payment Paid before Delivered.");
+            if (!await showConfirm(`Change order status to "${ns}"?`)) return;
+            const { data, error } = await supabaseClient.from("orders").update({ order_status: ns }).eq("id", order.id).eq("order_status", cs).select("id,order_status");
+            if (error || !data?.length) return alert("Order update failed.");
+            order.order_status = ns; const ym = yearOrders.find(o => o.id === order.id); if (ym) ym.order_status = ns;
+            updateCounts(); updateSalesDashboard(); buildDateRangeReport(); renderYearReport(); displayOrders();
+        }
+
+        async function updatePayment(order, sel) {
+            if (isPaid(order)) { sel.value = "Paid"; sel.disabled = true; return; }
+            if (sel.value !== "Paid") return;
+            if (!await showConfirm("Confirm payment as Paid?")) { sel.value = "Unpaid"; return; }
+            sel.disabled = true;
+            const { data, error } = await supabaseClient.from("orders").update({ payment_status: "Paid" }).eq("id", order.id).select("id,payment_status");
+            if (error || !data?.length) { alert("Payment update failed"); sel.value = "Unpaid"; sel.disabled = false; return; }
+            order.payment_status = "Paid"; const ym = yearOrders.find(o => o.id === order.id); if (ym) ym.payment_status = "Paid";
+            updateCounts(); buildDateRangeReport(); renderYearReport(); displayOrders();
+        }
+
+        function displayOrders() {
+            const list = document.getElementById("orderList"), msg = document.getElementById("message"); list.innerHTML = "";
+            const now = new Date(), pool = (currentFilter === "Monthly" || currentFilter === "Yearly") ? (yearOrders.length ? yearOrders : allOrders) : allOrders.filter(isOrderInSelectedRange);
+            const filtered = pool.filter(o => { const st = getStatus(o), d = getOrderDate(o); if (currentFilter === "All") return true; if (["Pending", "Accepted", "Ready to Ship", "Shipped", "Out for Delivery", "Delivered", "Rejected"].includes(currentFilter)) return st === currentFilter; if (!d) return false; if (currentFilter === "Monthly") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); if (currentFilter === "Yearly") return d.getFullYear() === now.getFullYear(); return true; });
+            document.getElementById("filterTitle").innerText = `Showing ${currentFilter} Orders (${filtered.length})`;
+            if (!filtered.length) { msg.innerText = "No orders found."; return; } msg.innerText = "";
+            filtered.forEach(order => {
+                const tr = document.createElement("tr"), st = getStatus(order);
+                [order.order_id || order.id, order.customer_name || "-", order.mobile || "-", formatProducts(order), rupees(order.total_amount || 0)].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+                const actTd = document.createElement("td");
+                if (st === "Pending") { const a = document.createElement("button"); a.textContent = "Accept"; a.className = "accept-btn"; a.onclick = () => updateOrderStatus(order, "Accepted"); const r = document.createElement("button"); r.textContent = "Reject"; r.className = "reject-btn"; r.onclick = () => updateOrderStatus(order, "Rejected"); actTd.append(a, r); }
+                else if (st === "Delivered") { actTd.innerHTML = '<span class="view-badge">Delivered (View Only)</span>'; }
+                else if (st === "Rejected") { actTd.innerHTML = '<strong style="color:#c0392b">Rejected</strong>'; }
+                else { actTd.innerHTML = `<div style="margin-bottom:6px;color:#12613a"><strong>${st}</strong></div>`; const sg = NEXT_STAGE_MAP[st]; if (sg) { const b = document.createElement("button"); b.textContent = sg.label; b.className = sg.nextStatus === "Delivered" ? "accept-btn" : "ship-btn"; b.onclick = () => updateOrderStatus(order, sg.nextStatus); actTd.appendChild(b); } }
+                tr.appendChild(actTd);
+                const payTd = document.createElement("td");
+                if (st === "Delivered" || isPaid(order)) { payTd.innerHTML = `<span class="view-badge">${isPaid(order) ? "Paid" : (order.payment_status || "Unpaid")}</span>`; }
+                else { const s = document.createElement("select");["Unpaid", "Paid"].forEach(x => { const o = document.createElement("option"); o.value = x; o.textContent = x; s.appendChild(o); }); s.value = order.payment_status || "Unpaid"; s.className = "unpaid-select"; s.onchange = () => updatePayment(order, s); payTd.appendChild(s); }
+                tr.appendChild(payTd); list.appendChild(tr);
+            });
+        }
+
+        function updateCounts() { const now = new Date(), ro = allOrders.filter(isOrderInSelectedRange), cs = yearOrders.length ? yearOrders : allOrders; let p = 0, a = 0, r = 0, s = 0, o = 0, d = 0, rj = 0, m = 0, y = 0; ro.forEach(x => { const st = getStatus(x); if (st === "Pending") p++; if (st === "Accepted") a++; if (st === "Ready to Ship") r++; if (st === "Shipped") s++; if (st === "Out for Delivery") o++; if (st === "Delivered") d++; if (st === "Rejected") rj++; }); cs.forEach(x => { const dt = getOrderDate(x); if (dt && dt.getFullYear() === now.getFullYear()) { y++; if (dt.getMonth() === now.getMonth()) m++; } });["totalOrders", "pendingOrders", "acceptedOrders", "readyOrders", "shippedOrders", "outOrders", "deliveredOrders", "rejectedOrders", "monthlyOrders", "yearlyOrders"].forEach((id, i) => document.getElementById(id).innerText = [ro.length, p, a, r, s, o, d, rj, m, y][i]); }
+
+        async function loadOrders() {
+            let q = supabaseClient.from("orders").select("*").order("created_at", { ascending: false });
+            const info = document.getElementById("dateRangeInfo");
+            if (!showAllDates) { const f = document.getElementById("fromDate").value, t = document.getElementById("toDate").value; if (f) q = q.gte("created_at", new Date(`${f}T00:00:00`).toISOString()); if (t) q = q.lte("created_at", new Date(`${t}T23:59:59.999`).toISOString()); info.innerText = `Showing orders from ${f || "start"} to ${t || "now"}`; } else info.innerText = "Showing all dates";
+            const { data, error } = await q;
+            if (error) { document.getElementById("message").innerText = "Error: " + error.message; return; }
+            allOrders = data || [];
+            const yr = await supabaseClient.from("orders").select("*").order("created_at", { ascending: false });
+            if (!yr.error && yr.data) { yearOrders = yr.data; populateYearOptions(); }
+            updateCounts(); updateSalesDashboard(); buildDateRangeReport(); renderYearReport(); displayOrders();
+        }
+
+        function setQuickRange(days) { showAllDates = false; const t = new Date(), f = new Date(); f.setDate(t.getDate() - days); document.getElementById("fromDate").value = toInputDate(f); document.getElementById("toDate").value = toInputDate(t); loadOrders(); loadReviews(); renderAdminExpensesSummary(); }
+        function applyDateRange() { const f = document.getElementById("fromDate").value, t = document.getElementById("toDate").value; if (f && t && f > t) return alert("From Date cannot be after To Date."); showAllDates = false; loadOrders(); loadReviews(); renderAdminExpensesSummary(); }
+        function loadAllOrdersRange() { showAllDates = true; loadOrders(); loadReviews(); renderAdminExpensesSummary(); }
+
+        async function loadReviews() { const l = document.getElementById("reviewList"), m = document.getElementById("reviewMessage"); l.innerHTML = ""; const { data, error } = await supabaseClient.from("customer_reviews").select("customer_name,rating,review_text,feedback,created_at,status").order("created_at", { ascending: false }); if (error) { m.innerText = "Error: " + error.message; return; } if (!data?.length) { m.innerText = "No reviews found."; return; } m.innerText = "Total Reviews: " + data.length; data.forEach(r => { const tr = document.createElement("tr");[r.customer_name || "-", "⭐".repeat(Number(r.rating) || 0), r.review_text || r.feedback || "-", r.created_at ? new Date(r.created_at).toLocaleDateString("en-IN") : "-", r.status || "Pending"].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); l.appendChild(tr); }); }
+
+        function populateEmployeeSelect(profiles) {
+            const sel = document.getElementById("expEmployeeSelect");
+            const staffRoles = ["superior", "admin", "staff", "employee", "manager"];
+            staffEmployees = (profiles || []).filter(u => staffRoles.includes(String(u.account_type || "").toLowerCase()));
+
+            sel.innerHTML = "";
+            if (!staffEmployees.length) {
+                const opt = document.createElement("option");
+                opt.value = currentUserEmail;
+                opt.textContent = `${currentUserName} (${currentUserRole.toUpperCase()})`;
+                opt.dataset.name = currentUserName;
+                opt.dataset.role = currentUserRole;
+                sel.appendChild(opt);
+            } else {
+                staffEmployees.forEach(u => {
+                    const role = String(u.account_type || "staff").toLowerCase();
+                    const name = u.full_name || u.email || "Staff";
+                    const opt = document.createElement("option");
+                    opt.value = (u.email || "").toLowerCase();
+                    opt.textContent = `${name} (${role.toUpperCase()})`;
+                    opt.dataset.name = name;
+                    opt.dataset.role = role;
+                    sel.appendChild(opt);
+                });
+            }
+
+            const customOpt = document.createElement("option");
+            customOpt.value = "__custom__";
+            customOpt.textContent = "+ Custom / Manual Name";
+            sel.appendChild(customOpt);
+
+            const matchIdx = Array.from(sel.options).findIndex(o => o.value === currentUserEmail);
+            sel.selectedIndex = matchIdx >= 0 ? matchIdx : 0;
+            onEmployeeSelectChange();
+        }
+
+        function onEmployeeSelectChange() {
+            const sel = document.getElementById("expEmployeeSelect");
+            const opt = sel.options[sel.selectedIndex];
+            const customField = document.getElementById("customNameField");
+            const nameInput = document.getElementById("expName");
+            const roleSel = document.getElementById("expRole");
+
+            if (sel.value === "__custom__") {
+                customField.style.display = "block";
+                nameInput.required = true;
+                nameInput.focus();
+            } else {
+                customField.style.display = "none";
+                nameInput.required = false;
+                nameInput.value = opt?.dataset?.name || "";
+                const r = String(opt?.dataset?.role || "").toLowerCase();
+                if (r === "admin") roleSel.value = "Admin";
+                else if (r === "superior") roleSel.value = "Superior";
+            }
+        }
+
+        async function loadAdminExpenses() {
+            const { data, error } = await supabaseClient.from("admin_expenses").select("*").order("expense_date", { ascending: false });
+            adminExpenses = error ? [] : (data || []);
+            renderAdminExpensesSummary();
+        }
+
+        async function addExpense(e) {
+            e.preventDefault();
+            const btn = document.getElementById("expSubmitBtn");
+            const msg = document.getElementById("expMessage");
+            const expense_date = document.getElementById("expDate").value;
+            const sel = document.getElementById("expEmployeeSelect");
+            const opt = sel.options[sel.selectedIndex];
+            const roleTag = document.getElementById("expRole").value;
+            const rawName = sel.value === "__custom__" ? document.getElementById("expName").value.trim() : (opt?.dataset?.name || currentUserName);
+            const targetEmail = sel.value === "__custom__" ? currentUserEmail : (sel.value || currentUserEmail);
+            const amount = Number(document.getElementById("expAmount").value);
+            const payment_status = document.getElementById("expStatus").value;
+            const note = document.getElementById("expNote").value.trim();
+
+            if (!expense_date || !rawName || !(amount > 0)) { msg.style.color = "#c0392b"; msg.textContent = "Enter valid date, employee, and amount."; return; }
+            btn.disabled = true; msg.style.color = "#12613a"; msg.textContent = "Saving expense...";
+
+            const admin_name = rawName.toLowerCase().includes(roleTag.toLowerCase()) ? rawName : `${rawName} (${roleTag})`;
+            const { error } = await supabaseClient.from("admin_expenses").insert([{
+                expense_date,
+                admin_name,
+                admin_email: targetEmail,
+                note,
+                payment_status,
+                amount
+            }]);
+
+            btn.disabled = false;
+            if (error) { msg.style.color = "#c0392b"; msg.textContent = "Failed: " + error.message; return; }
+            msg.style.color = "#12613a"; msg.textContent = "Expense saved.";
+            document.getElementById("expAmount").value = "";
+            document.getElementById("expNote").value = "";
+            await loadAdminExpenses();
+        }
+
+        function renderAdminExpensesSummary() {
+            const rows = adminExpenses.filter(r => isDateKeyInRange(r.expense_date)), map = new Map();
+            let p = 0, u = 0;
+            rows.forEach(r => {
+                const name = (r.admin_name || r.admin_email || "Admin").trim(), k = name.toLowerCase();
+                if (!map.has(k)) map.set(k, { name, count: 0, paid: 0, unpaid: 0, total: 0 });
+                const e = map.get(k), amt = Number(r.amount || 0);
+                e.count++; e.total += amt;
+                if (String(r.payment_status || "").toLowerCase() === "paid") { e.paid += amt; p += amt; } else { e.unpaid += amt; u += amt; }
+            });
+            document.getElementById("admExpCount").innerText = rows.length;
+            document.getElementById("admExpPaid").innerText = rupees(p);
+            document.getElementById("admExpUnpaid").innerText = rupees(u);
+
+            const tb = document.getElementById("adminWiseSummaryRows"); tb.innerHTML = "";
+            if (!map.size) { tb.innerHTML = '<tr><td colspan="5">No entries in selected range.</td></tr>'; }
+            else { Array.from(map.values()).sort((a, b) => b.total - a.total).forEach(i => { const tr = document.createElement("tr");[i.name, i.count, rupees(i.paid), rupees(i.unpaid), rupees(i.total)].forEach((v, idx) => { const td = document.createElement("td"); td.textContent = v; if (idx === 4) td.style.fontWeight = "bold"; tr.appendChild(td); }); tb.appendChild(tr); }); }
+
+            const etb = document.getElementById("expenseEntriesRows"); etb.innerHTML = "";
+            if (!rows.length) { etb.innerHTML = '<tr><td colspan="5">No expense entries in selected range.</td></tr>'; return; }
+            rows.forEach(r => { const tr = document.createElement("tr");[r.expense_date || "-", r.admin_name || r.admin_email || "-", r.note || "-", r.payment_status || "Unpaid", rupees(r.amount || 0)].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); etb.appendChild(tr); });
+        }
+
+        function exportAdminExpenseCSV() { const rows = adminExpenses.filter(r => isDateKeyInRange(r.expense_date)); if (!rows.length) return alert("No entries to export."); const csv = [["Date", "Name", "Note", "Status", "Amount"], ...rows.map(r => [r.expense_date || "", `"${(r.admin_name || "").replace(/"/g, '""')}"`, `"${(r.note || "").replace(/"/g, '""')}"`, r.payment_status || "Unpaid", Number(r.amount || 0)])].map(x => x.join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "superior-admin-expenses.csv"; a.click(); }
+
+        async function loadCustomers() {
+            const tb = document.getElementById("customerRows");
+            tb.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+            const { data, error } = await supabaseClient.from("customer_profiles").select("full_name,email,mobile,account_type").order("created_at", { ascending: false });
+            if (error) { tb.innerHTML = `<tr><td colspan="4">${error.message}</td></tr>`; populateEmployeeSelect([]); return; }
+            const rows = data || [];
+            populateEmployeeSelect(rows);
+            tb.innerHTML = "";
+            rows.forEach(u => { const tr = document.createElement("tr");[u.full_name || "-", u.email || "-", u.mobile || "-", (u.account_type || "customer").toUpperCase()].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); tb.appendChild(tr); });
+        }
+
+        async function init() {
+            if (!await checkSuperiorAccess()) return;
+            initDefaultDates();
+            document.getElementById("fromDate").addEventListener("change", applyDateRange);
+            document.getElementById("toDate").addEventListener("change", applyDateRange);
+            await Promise.all([loadOrders(), loadReviews(), loadAdminExpenses(), loadCustomers()]);
+        }
+        init();
+    </script>
+</body>
+
+</html>
