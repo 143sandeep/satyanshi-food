@@ -2367,26 +2367,28 @@
     }
 
     function sendFeedbackLink(order) {
-      const orderId = order.order_id || ("SAT" + order.id);
-      const name = order.customer_name || "Customer";
-      const feedbackUrl = `${window.location.origin}/feedback.html?orderId=${encodeURIComponent(orderId)}`;
-      const cleanMobile = String(order.mobile || "").replace(/\D/g, "");
-      const waNumber = cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile;
+  const orderId = order.order_id || order.id;
+  const name = order.customer_name || "Customer";
+  const feedbackUrl = `https://satyanshi-food.onrender.com/feedback.html?orderId=${encodeURIComponent(orderId)}`;
+  const cleanMobile = String(order.mobile || "").replace(/\D/g, "");
+  const waNumber = cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile;
 
-      const msg =
-        `Namaskaram ${name}! 🙏\n` +
-        `Satyanshi Food nundi mee order (*${orderId}*) bagundha?\n\n` +
-        `Dayachesi kinda link click chesi mee valuable feedback ivvandi (details type cheyalsina avasaram ledhu):\n` +
-        `${feedbackUrl}\n\n` +
-        `Thank you for supporting homemade Godavari foods! ❤️`;
+  const msg =
+    `Hi ${name}! 🙏\n\n` +
+    `Thank you for ordering from *Satyanshi Food* (Order *#${orderId}*).\n` +
+    `We hope you enjoyed your homemade Godavari foods! 😊\n\n` +
+    `Could you take a moment to share your feedback and rate your items?\n` +
+    `${feedbackUrl}\n\n` +
+    `Your support means a lot to us. ❤️\n` +
+    `— *Satyanshi Food*`;
 
-      if (waNumber) {
-        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
-      } else {
-        navigator.clipboard?.writeText(feedbackUrl);
-        alert("Customer mobile number ledhu. Feedback link copy ayyindhi:\n" + feedbackUrl);
-      }
-    }
+  if (waNumber) {
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+  } else {
+    navigator.clipboard?.writeText(feedbackUrl);
+    alert("Customer mobile number not found. Feedback link copied:\n" + feedbackUrl);
+  }
+}
 
     async function updateOrderStatus(order, newStatus) {
       const currentStatus = getStatus(order);
