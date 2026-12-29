@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satyanshi Food - Product Master</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+  if (!window.supabaseClient && window.supabase) {
+    window.supabaseClient = window.supabase.createClient(
+      "https://sinartfqfttxgnksqjjj.supabase.co",
+      "మీ ప్రస్తుత Anon Key"
+    );
+  }
+</script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Georgia,serif;
+  background:#fff8e7;
+  color:#123b1b;
+  padding:15px;
+}
+header{
+  background:linear-gradient(120deg,#063b19,#12652c);
+  color:#ffe6a0;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+header h2{margin-bottom:8px}
+button{
+  border:0;
+  border-radius:7px;
+  padding:11px 15px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:4px;
+}
+.primary{background:#c49a35;color:white}
+.secondary{background:#12652c;color:white}
+.danger{background:#a83232;color:white}
+.light{background:#f3e2b8;color:#123b1b}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  margin:7px 0 13px;
+  border:1px solid #c9b77d;
+  border-radius:7px;
+  background:white;
+  font-size:15px;
+}
+label{font-weight:bold}
+.container{max-width:950px;margin:auto}
+.panel{
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  margin-bottom:18px;
+  box-shadow:0 2px 10px #00000012;
+}
+#productForm{display:none}
+.products-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:14px;
+}
+.product-card{
+  border:1px solid #e0d2a8;
+  border-radius:10px;
+  padding:15px;
+  background:#fffdf7;
+}
+.product-card img.thumb{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  border-radius:8px;
+  margin-bottom:10px;
+  border:1px solid #e0d2a8;
+}
+.product-card h3{color:#12652c;margin-bottom:10px}
+.product-card p{margin:6px 0;overflow-wrap:anywhere}
+.preview-box{margin:-4px 0 14px}
+.preview-box img{
+  display:none;
+  width:150px;
+  height:150px;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid #c9b77d;
+}
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:5px;
+  background:#e3f3df;
+  color:#12652c;
+  font-size:13px;
+  margin:8px 0;
+}
+.inactive{background:#f8e1e1;color:#a83232}
+#message{margin:12px 0;font-weight:bold;overflow-wrap:anywhere}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:550px){
+  .form-grid{grid-template-columns:1fr}
+  body{padding:10px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h2>📦 Product Master</h2>
+  <p>Satyanshi Food - Manage Products</p>
+  <button class="light" onclick="window.location.href='admin-dashboard.html'">
+    ← Admin Dashboard
+  </button>
+</header>
+
+<div class="panel">
+  <button class="primary" onclick="openForm()">+ Add New Product</button>
+  <button class="secondary" onclick="loadProducts()">↻ Refresh</button>
+  <input
+    type="text"
+    id="searchBox"
+    placeholder="Search product name..."
+    oninput="displayProducts()"
+  >
+  <p id="message">Loading products...</p>
+</div>
+
+<div class="panel" id="productForm">
+  <h3 id="formTitle">Add New Product</h3>
+
+  <form id="productEntryForm" onsubmit="saveProduct(event)">
+    <label>Product Name *</label>
+    <input id="product_name" required placeholder="Example: Mango Pickle">
+
+    <label>Category</label>
+    <select id="category" required>
+      <option value="">Select Category</option>
+      <option value="Pickles">Pickles</option>
+      <option value="Sweets">Sweets</option>
+      <option value="Snacks">Snacks</option>
+      <option value="Powders">Powders</option>
+      <option value="Others">Others</option>
+    </select>
+
+    <label>Description</label>
+    <textarea id="description" rows="3" placeholder="Product details"></textarea>
+
+    <label>Upload Image (Supabase Storage: product-images)</label>
+    <input id="image_file" type="file" accept="image/*">
+
+    <label>Image URL</label>
+    <input id="image_url" type="url" placeholder="Paste image URL or auto-fill via upload">
+
+    <div class="preview-box">
+      <img id="image_preview" alt="Product preview">
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label>Price 250g (₹)</label>
+        <input id="price_250g" type="number" min="0" step="0.01">
+      </div>
+      <div>
+        <label>Price 500g (₹)</label>
+        <input id="price_500g" type="number" min="0" step="0.01">
+      </div>
+      <div>
+        <label>Price 1kg (₹)</label>
+        <input id="price_1kg" type="number" min="0" step="0.01">
+      </div>
+      <div>
+        <label>Price 5kg (₹)</label>
+        <input id="price_5kg" type="number" min="0" step="0.01">
+      </div>
+    </div>
+
+    <label>Quantity / Stock</label>
+    <input id="stock" type="number" min="0" step="1" value="0" placeholder="Example: 25">
+
+    <label>Product Status</label>
+    <select id="is_active">
+      <option value="true">Active</option>
+      <option value="false">Inactive</option>
+    </select>
+
+    <button class="primary" type="submit" id="saveBtn">Save Product</button>
+    <button class="light" type="button" onclick="closeForm()">Cancel</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h3>Existing Products</h3>
+  <br>
+  <div id="productList" class="products-grid"></div>
+</div>
+
+</div>
+
+<script>
+const db = window.supabaseClient;
+const STORAGE_BUCKET = "product-images";
+
+let allProducts = [];
+let editingId = null;
+
+function showMessage(message){
+  document.getElementById("message").innerText = message;
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[char];
+  });
+}
+
+function setPreview(url){
+  const img = document.getElementById("image_preview");
+  const clean = String(url || "").trim();
+  if(!clean){
+    img.removeAttribute("src");
+    img.style.display = "none";
+    return;
+  }
+  img.src = clean;
+  img.style.display = "block";
+  img.onerror = function(){
+    this.style.display = "none";
+  };
+}
+
+document.getElementById("image_url").addEventListener("input", function(){
+  setPreview(this.value);
+});
+
+document.getElementById("image_file").addEventListener("change", async function(event){
+  const file = event.target.files?.[0];
+  if(!file) return;
+
+  setPreview(URL.createObjectURL(file));
+
+  const saveBtn = document.getElementById("saveBtn");
+  saveBtn.disabled = true;
+  saveBtn.innerText = "Uploading...";
+
+  try{
+    const uploadedUrl = await uploadImageToStorage(file);
+    document.getElementById("image_url").value = uploadedUrl;
+    setPreview(uploadedUrl);
+    showMessage("Image uploaded! Ready to save product.");
+  }catch(error){
+    console.error("Upload debug:", error);
+    alert("Image upload failed: " + (error?.message || error) + " — Check Anon Key, bucket 'product-images', or paste Image URL directly.");
+  }finally{
+    saveBtn.disabled = false;
+    saveBtn.innerText = editingId !== null ? "Update Product" : "Save Product";
+  }
+});
+
+async function uploadImageToStorage(file){
+  if(!navigator.onLine){
+    throw new Error("No internet connection");
+  }
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const path = `products/${Date.now()}-${safeName}`;
+
+  const {error: uploadError} = await db.storage
+    .from(STORAGE_BUCKET)
+    .upload(path, file, {upsert:true, contentType: file.type || "image/jpeg"});
+
+  if(uploadError) throw uploadError;
+
+  const {data} = db.storage
+    .from(STORAGE_BUCKET)
+    .getPublicUrl(path);
+
+  if(!data?.publicUrl){
+    throw new Error("Could not get public URL from storage.");
+  }
+  return data.publicUrl;
+}
+
+async function checkAdminAccess(){
+  const {data, error} = await db.auth.getSession();
+
+  if(error || !data.session){
+    window.location.href = "login.html";
+    return false;
+  }
+
+  const email = data.session.user.email;
+
+  const {data:profile, error:profileError} = await db
+    .from("customer_profiles")
+    .select("account_type")
+    .eq("email", email)
+    .maybeSingle();
+
+  if(profileError){
+    showMessage("Profile error: " + profileError.message);
+    return false;
+  }
+
+  if(profile?.account_type !== "admin"){
+    alert("Admin access denied");
+    window.location.href = "index.html";
+    return false;
+  }
+
+  return true;
+}
+
+async function loadProducts(){
+  const list = document.getElementById("productList");
+  list.innerHTML = "";
+  showMessage("Loading products...");
+
+  const {data, error} = await db
+    .from("products")
+    .select("*")
+    .order("id", {ascending:false});
+
+  if(error){
+    showMessage("Unable to load products: " + error.message);
+    return;
+  }
+
+  allProducts = data || [];
+
+  if(allProducts.length === 0){
+    showMessage("No products found.");
+    return;
+  }
+
+  showMessage(allProducts.length + " products found.");
+  displayProducts();
+}
+
+function displayProducts(){
+  const list = document.getElementById("productList");
+  const search = document.getElementById("searchBox").value.toLowerCase();
+
+  const filtered = allProducts.filter(product =>
+    (product.product_name || "").toLowerCase().includes(search)
+  );
+
+  if(filtered.length === 0){
+    list.innerHTML = "<p>No matching products found.</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(product => {
+    const active = product.is_active !== false;
+    const imgUrl = String(product.image_url || "").trim();
+
+    return `
+      <div class="product-card">
+        ${imgUrl ? `<img class="thumb" src="${escapeHTML(imgUrl)}" alt="${escapeHTML(product.product_name)}" onerror="this.style.display='none'">` : ""}
+        <h3>${escapeHTML(product.product_name)}</h3>
+        <p>Category: ${escapeHTML(product.category || "-")}</p>
+        <p>Stock / Qty: ${Number(product.stock ?? 0)}</p>
+        <p>250g: ₹${product.price_250g ?? "-"}</p>
+        <p>500g: ₹${product.price_500g ?? "-"}</p>
+        <p>1kg: ₹${product.price_1kg ?? "-"}</p>
+        <p>5kg: ₹${product.price_5kg ?? "-"}</p>
+
+        <span class="status ${active ? "" : "inactive"}">
+          ${active ? "Active" : "Inactive"}
+        </span>
+
+        <br>
+        <button class="primary" onclick="editProduct(${Number(product.id)})">
+          Edit
+        </button>
+
+        <button class="${active ? "danger" : "secondary"}"
+          onclick="toggleStatus(${Number(product.id)},${active})">
+          ${active ? "Make Inactive" : "Make Active"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function openForm(){
+  editingId = null;
+  document.getElementById("productEntryForm").reset();
+  document.getElementById("stock").value = 0;
+  setPreview("");
+  document.getElementById("formTitle").innerText = "Add New Product";
+  document.getElementById("saveBtn").innerText = "Save Product";
+  document.getElementById("productForm").style.display = "block";
+  document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
+}
+
+function closeForm(){
+  document.getElementById("productForm").style.display = "none";
+  document.getElementById("productEntryForm").reset();
+  setPreview("");
+  editingId = null;
+}
+
+function editProduct(id){
+  const product = allProducts.find(item => Number(item.id) === Number(id));
+  if(!product) return;
+
+  editingId = id;
+
+  document.getElementById("product_name").value = product.product_name || "";
+  document.getElementById("category").value = product.category || "";
+  document.getElementById("description").value = product.description || "";
+  document.getElementById("image_url").value = product.image_url || "";
+  setPreview(product.image_url || "");
+
+  document.getElementById("price_250g").value = product.price_250g ?? "";
+  document.getElementById("price_500g").value = product.price_500g ?? "";
+  document.getElementById("price_1kg").value = product.price_1kg ?? "";
+  document.getElementById("price_5kg").value = product.price_5kg ?? "";
+  document.getElementById("stock").value = Number(product.stock ?? 0);
+
+  document.getElementById("is_active").value =
+    product.is_active === false ? "false" : "true";
+
+  document.getElementById("formTitle").innerText = "Edit Product";
+  document.getElementById("saveBtn").innerText = "Update Product";
+  document.getElementById("productForm").style.display = "block";
+  document.getElementById("productForm").scrollIntoView({behavior:"smooth"});
+}
+
+function numberOrNull(id){
+  const value = document.getElementById(id).value.trim();
+  return value === "" ? null : Number(value);
+}
+
+async function saveProduct(event){
+  event.preventDefault();
+
+  const name = document.getElementById("product_name").value.trim();
+
+  if(!name){
+    alert("Enter product name");
+    return;
+  }
+
+  const duplicate = allProducts.find(product =>
+    product.product_name?.trim().toLowerCase() === name.toLowerCase() &&
+    Number(product.id) !== Number(editingId)
+  );
+
+  if(duplicate){
+    alert("This product already exists. Please edit the existing product.");
+    return;
+  }
+
+  const price250 = numberOrNull("price_250g");
+  const price500 = numberOrNull("price_500g");
+  const price1kg = numberOrNull("price_1kg");
+  const price5kg = numberOrNull("price_5kg");
+  const stockQty = Math.max(0, parseInt(document.getElementById("stock").value || "0", 10));
+
+  let imageUrl = document.getElementById("image_url").value.trim();
+  const fileInput = document.getElementById("image_file");
+  const selectedFile = fileInput.files?.[0];
+
+  const saveBtn = document.getElementById("saveBtn");
+  saveBtn.disabled = true;
+  saveBtn.innerText = "Saving...";
+
+  try{
+    if(selectedFile && !imageUrl){
+      imageUrl = await uploadImageToStorage(selectedFile);
+      document.getElementById("image_url").value = imageUrl;
+    }
+
+    const payload = {
+      product_name: name,
+      category: document.getElementById("category").value.trim(),
+      description: document.getElementById("description").value.trim(),
+      image_url: imageUrl,
+      price_250g: price250,
+      price_500g: price500,
+      price_1kg: price1kg,
+      price_5kg: price5kg,
+      price: price500 ?? price250 ?? price1kg ?? price5kg ?? 0,
+      stock: stockQty,
+      is_active: document.getElementById("is_active").value === "true"
+    };
+
+    let result;
+
+    if(editingId !== null){
+      result = await db
+        .from("products")
+        .update(payload)
+        .eq("id", editingId);
+    }else{
+      result = await db
+        .from("products")
+        .insert([payload]);
+    }
+
+    if(result.error){
+      alert("Save failed: " + result.error.message);
+      return;
+    }
+
+    alert(editingId !== null ? "Product updated successfully!" : "Product added successfully!");
+
+    closeForm();
+    await loadProducts();
+  }catch(error){
+    alert("Error: " + error.message);
+  }finally{
+    saveBtn.disabled = false;
+    saveBtn.innerText = editingId !== null ? "Update Product" : "Save Product";
+  }
+}
+
+async function toggleStatus(id, currentStatus){
+  const newStatus = !currentStatus;
+
+  const {error} = await db
+    .from("products")
+    .update({is_active:newStatus})
+    .eq("id", id);
+
+  if(error){
+    alert("Status update failed: " + error.message);
+    return;
+  }
+
+  alert(newStatus ? "Product activated" : "Product deactivated");
+  await loadProducts();
+}
+
+async function initializePage(){
+  if(!db){
+    showMessage("Supabase client not initialized. Check supabase.js and Anon Key.");
+    return;
+  }
+  const allowed = await checkAdminAccess();
+  if(allowed){
+    await loadProducts();
+  }
+}
+
+initializePage().catch(error => {
+  document.getElementById("message").innerText = "Page Error: " + error.message;
+});
+</script>
+
+</body>
+</html>

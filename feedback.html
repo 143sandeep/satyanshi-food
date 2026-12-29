@@ -316,7 +316,7 @@
     <p class="page-subtitle">Rate each homemade item from your order & share your experience</p>
 
     <div class="search-box">
-      <input type="text" id="orderIdInput" placeholder="Enter Order ID (e.g. SAT101 or 101)" />
+      <input type="text" id="orderIdInput" placeholder="Enter Order ID (e.g. 75)" />
       <button type="button" id="loadBtn" class="main-btn">Load Order</button>
     </div>
 
@@ -413,7 +413,7 @@
       });
     }
 
-    // 1. Load Order Items by Order ID
+    // 1. Load Order Items by Order ID (supports both SAT75 and 75)
     loadBtn.addEventListener("click", async () => {
       const rawId = orderIdInput.value.trim();
       if (!rawId) {
@@ -459,7 +459,7 @@
       itemRatings = currentItems.map(() => 5);
       overallRating = 5;
 
-      const shownId = data.order_id || ("SAT" + data.id);
+      const shownId = data.order_id || String(data.id);
       displayOrderId.textContent = shownId;
       displayCustomer.textContent = data.customer_name || data.name || "Valued Customer";
       orderBanner.classList.remove("hidden");
@@ -498,12 +498,12 @@
       });
     }
 
-    // 2. Save Item-wise Feedback to Supabase
+    // 2. Save Item-wise Feedback to Supabase (exact DB order_id / id)
     feedbackForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!currentOrder) return;
 
-      const orderId = currentOrder.order_id || ("SAT" + currentOrder.id);
+      const orderId = currentOrder.order_id || String(currentOrder.id);
       const overallComment = document.getElementById("overallComment").value.trim();
 
       const itemsWithFeedback = currentItems.map((item, idx) => ({
@@ -580,6 +580,16 @@
         feedbackForm.classList.remove("hidden");
       }
     }
+
+    // Auto-load order if ?orderId=... is present in URL (works for both SAT75 and 75)
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const urlOrderId = (params.get("orderId") || "").trim();
+      if (urlOrderId) {
+        orderIdInput.value = urlOrderId;
+        loadBtn.click();
+      }
+    });
   </script>
 </body>
 </html>
