@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,156 +11,243 @@
 
 <style>
 *{
- box-sizing:border-box;
+  box-sizing:border-box;
 }
 
 body{
- margin:0;
- padding:18px;
- font-family:Georgia,serif;
- background:#fff4df;
- color:#26382b;
+  margin:0;
+  padding:18px;
+  font-family:Georgia,serif;
+  background:#fff4df;
+  color:#063d24;
 }
 
 .container{
- max-width:700px;
- margin:auto;
- background:#fff4df;
- padding:20px;
- border-radius:16px;
- border:2px solid #e9b943;
- box-shadow:0 5px 20px #0001;
+  max-width:720px;
+  margin:auto;
+  background:#fff4df;
+  padding:20px;
+  border-radius:16px;
+  border:2px solid #e9b943;
+  box-shadow:0 5px 20px #0001;
 }
 
 .header{
- text-align:center;
- padding:18px;
- background:#fff4df;
- border:1px solid #e9b943;
- border-radius:14px;
- margin-bottom:22px;
+  text-align:center;
+  padding:20px;
+  background:#063d24;
+  border:2px solid #e9b943;
+  border-radius:14px;
+  margin-bottom:22px;
 }
 
 .logo{
- width:115px;
- height:115px;
- object-fit:contain;
- border-radius:50%;
- border:3px solid #e9b943;
- background:#fffaf0;
- padding:4px;
+  width:90px;
+  height:90px;
+  object-fit:cover;
+  border-radius:50%;
+  border:3px solid #f5d47a;
+  background:#fff;
+  padding:2px;
 }
 
 .header h2{
- color:#063d24;
- margin:10px 0 5px;
+  color:#f5d47a;
+  margin:10px 0 5px;
 }
 
 .header p{
- color:#145b32;
- margin:5px;
+  color:#fff4df;
+  margin:5px;
+  font-size:14px;
 }
 
 h3{
- color:#063d24;
- border-bottom:2px solid #e9b943;
- padding-bottom:8px;
- margin-top:22px;
+  color:#063d24;
+  border-bottom:2px solid #e9b943;
+  padding-bottom:8px;
+  margin-top:22px;
 }
 
 label{
- display:block;
- margin-top:10px;
- font-weight:bold;
- color:#145b32;
+  display:block;
+  margin-top:10px;
+  font-weight:bold;
+  color:#145b32;
 }
 
 input,textarea,select{
- width:100%;
- padding:12px;
- margin:7px 0;
- border:1px solid #d8bd78;
- border-radius:8px;
- background:#fffaf0;
- color:#26382b;
- font-size:15px;
- font-family:Georgia,serif;
+  width:100%;
+  padding:12px;
+  margin:7px 0;
+  border:1px solid #d8bd78;
+  border-radius:8px;
+  background:#fffaf0;
+  color:#26382b;
+  font-size:15px;
+  font-family:Georgia,serif;
 }
 
 input:focus,textarea:focus,select:focus{
- outline:2px solid #e9b943;
+  outline:2px solid #e9b943;
 }
 
 button{
- width:100%;
- padding:13px;
- margin:6px 0;
- border:0;
- border-radius:8px;
- background:#063d24;
- color:white;
- font-weight:bold;
- font-size:15px;
- cursor:pointer;
+  width:100%;
+  padding:13px;
+  margin:6px 0;
+  border:0;
+  border-radius:8px;
+  background:#063d24;
+  color:#f5d47a;
+  font-weight:bold;
+  font-size:15px;
+  cursor:pointer;
+  font-family:Georgia,serif;
 }
 
 button:hover{
- background:#145b32;
+  background:#145b32;
+}
+
+button:disabled{
+  opacity:0.65;
+  cursor:not-allowed;
 }
 
 .secondary{
- background:#e9b943;
- color:#26382b;
+  background:linear-gradient(135deg,#b58a26,#f3d77c);
+  color:#123b1b;
 }
 
 .secondary:hover{
- background:#d6a64f;
+  background:#d6a64f;
 }
 
 .delete{
- background:#a52b2b;
+  background:#a52b2b;
+  color:#fff;
+}
+
+.toggle-btn{
+  background:#075E54;
+  color:#fff;
+}
+
+.upload-box{
+  background:#fffaf0;
+  border:1px dashed #c9a23f;
+  border-radius:10px;
+  padding:12px;
+  margin:8px 0;
+}
+
+.img-preview{
+  width:120px;
+  height:120px;
+  object-fit:cover;
+  border-radius:10px;
+  border:2px solid #e9b943;
+  display:none;
+  margin-top:8px;
+}
+
+.upload-status{
+  font-size:13px;
+  color:#145b32;
+  font-weight:bold;
+  margin-top:4px;
 }
 
 .product{
- border:1px solid #e9b943;
- background:#fffaf0;
- padding:14px;
- margin:12px 0;
- border-radius:10px;
+  border:1px solid #e9b943;
+  background:#fffaf0;
+  padding:14px;
+  margin:12px 0;
+  border-radius:10px;
+}
+
+.product-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.product-info{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  margin-top:8px;
+}
+
+.product-thumb{
+  width:64px;
+  height:64px;
+  object-fit:cover;
+  border-radius:8px;
+  border:1px solid #e9b943;
+  flex-shrink:0;
 }
 
 .product b{
- color:#063d24;
- font-size:17px;
+  color:#063d24;
+  font-size:17px;
+}
+
+.status-badge{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.status-active{
+  background:#d4edda;
+  color:#13733b;
+}
+
+.status-inactive{
+  background:#f8d7da;
+  color:#a52b2b;
 }
 
 .product p{
- line-height:1.7;
- overflow-wrap:anywhere;
+  margin:0;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+  font-size:14px;
 }
 
 .actions{
- display:flex;
- gap:8px;
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+  flex-wrap:wrap;
 }
 
 .actions button{
- flex:1;
+  flex:1;
+  min-width:95px;
+  padding:10px;
+  font-size:13px;
 }
 
 .price-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:5px 12px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px 12px;
 }
 
-@media(max-width:450px){
- .price-grid{
-  grid-template-columns:1fr;
- }
- .container{
-  padding:14px;
- }
+@media(max-width:480px){
+  .price-grid{
+    grid-template-columns:1fr;
+  }
+  .container{
+    padding:14px;
+  }
 }
 </style>
 </head>
@@ -171,18 +257,16 @@ button:hover{
 <div class="container">
 
 <div class="header">
-
-<img
- class="logo"
- src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
- alt="Satyanshi Food Logo">
-
-<h2>🌿 Satyanshi Food</h2>
-
-<p>Godavari Traditional Foods</p>
-
-<p>Admin Product Management</p>
-
+  <img
+    class="logo"
+    src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+    alt="Satyanshi Food Logo">
+  <h2>🌿 Satyanshi Food</h2>
+  <p>Godavari Traditional Foods</p>
+  <p>Admin Product Management</p>
+  <button type="button" class="secondary" style="margin-top:10px;max-width:260px;" onclick="window.location.href='admin-dashboard.html'">
+    ⬅ Back to Admin Dashboard
+  </button>
 </div>
 
 <h3 id="formTitle">Create New Product</h3>
@@ -194,19 +278,34 @@ button:hover{
 
 <label>Category</label>
 <select id="category">
-<option value="">Select Category</option>
-<option>Pickles</option>
-<option>Sweets</option>
-<option>Snacks</option>
-<option>Others</option>
+  <option value="">Select Category</option>
+  <option>Pickles</option>
+  <option>Sweets</option>
+  <option>Snacks</option>
+  <option>Others</option>
+</select>
+
+<label>Status (Active / Inactive)</label>
+<select id="is_active">
+  <option value="true">Active (Show on Website)</option>
+  <option value="false">Inactive (Hide on Website)</option>
 </select>
 
 <label>Description</label>
-<textarea id="description"
-placeholder="Product description"></textarea>
+<textarea id="description" placeholder="Product description"></textarea>
+
+<label>Upload Product Image</label>
+<div class="upload-box">
+  <input type="file" id="imageFile" accept="image/*" onchange="previewSelectedImage(this)">
+  <button type="button" id="uploadBtn" class="secondary" onclick="uploadProductImage()">
+    📤 Upload Image
+  </button>
+  <div id="uploadStatus" class="upload-status"></div>
+  <img id="imagePreview" class="img-preview" alt="Product Preview">
+</div>
 
 <label>Product Image URL</label>
-<input id="image_url" placeholder="Image URL">
+<input id="image_url" placeholder="Image URL (auto-filled after upload)" oninput="syncPreviewFromUrl()">
 
 <label>Stock Quantity</label>
 <input id="stock" type="number" min="0" value="0">
@@ -214,45 +313,38 @@ placeholder="Product description"></textarea>
 <h3>Weight Wise Prices</h3>
 
 <div class="price-grid">
-
-<div>
-<label>250g Price (₹)</label>
-<input id="price_250g" type="number" min="0" step="0.01">
+  <div>
+    <label>250g Price (₹)</label>
+    <input id="price_250g" type="number" min="0" step="0.01">
+  </div>
+  <div>
+    <label>500g Price (₹)</label>
+    <input id="price_500g" type="number" min="0" step="0.01">
+  </div>
+  <div>
+    <label>1kg Price (₹)</label>
+    <input id="price_1kg" type="number" min="0" step="0.01">
+  </div>
+  <div>
+    <label>2kg Price (₹)</label>
+    <input id="price_2kg" type="number" min="0" step="0.01">
+  </div>
+  <div>
+    <label>5kg Price (₹)</label>
+    <input id="price_5kg" type="number" min="0" step="0.01">
+  </div>
+  <div>
+    <label>Default Price (₹)</label>
+    <input id="price" type="number" min="0" step="0.01">
+  </div>
 </div>
 
-<div>
-<label>500g Price (₹)</label>
-<input id="price_500g" type="number" min="0" step="0.01">
-</div>
-
-<div>
-<label>1kg Price (₹)</label>
-<input id="price_1kg" type="number" min="0" step="0.01">
-</div>
-
-<div>
-<label>2kg Price (₹)</label>
-<input id="price_2kg" type="number" min="0" step="0.01">
-</div>
-
-<div>
-<label>5kg Price (₹)</label>
-<input id="price_5kg" type="number" min="0" step="0.01">
-</div>
-
-<div>
-<label>Default Price (₹)</label>
-<input id="price" type="number" min="0" step="0.01">
-</div>
-
-</div>
-
-<button onclick="saveProduct()">
-💾 Save Product
+<button type="button" onclick="saveProduct()">
+  💾 Save Product
 </button>
 
-<button class="secondary" onclick="clearForm()">
-Clear Form
+<button type="button" class="secondary" onclick="clearForm()">
+  Clear Form
 </button>
 
 <h3>Existing Products</h3>
@@ -260,271 +352,343 @@ Clear Form
 <div id="products">Loading products...</div>
 
 </div>
-</body>
-</html>
-<script>
 
+<script>
 const db = window.supabaseClient || window.supabase;
+const IMAGE_BUCKET = "product-images";
 
 const fields = [
- "name",
- "category",
- "description",
- "image_url",
- "stock",
- "price_250g",
- "price_500g",
- "price_1kg",
- "price_2kg",
- "price_5kg",
- "price"
-];
-
-function getVal(id){
- return document.getElementById(id).value.trim();
-}
-
-function setVal(id,value){
- document.getElementById(id).value = value ?? "";
-}
-
-function clearForm(){
-
- document.getElementById("productId").value = "";
-
- fields.forEach(id => setVal(id,""));
-
- setVal("stock","0");
-
- document.getElementById("formTitle").textContent =
- "Create New Product";
-
-}
-
-async function loadProducts(){
-
- const box = document.getElementById("products");
-
- if(!db || !db.from){
-  box.textContent = "Supabase connection not found. Check supabase.js";
-  return;
- }
-
- box.textContent = "Loading products...";
-
- try{
-
-  const {data,error} = await db
-   .from("products")
-   .select("*")
-   .order("id");
-
-  if(error){
-   box.textContent = "Error: " + error.message;
-   return;
-  }
-
-  box.innerHTML = "";
-
-  if(!data || data.length === 0){
-   box.textContent = "No products available.";
-   return;
-  }
-
-  data.forEach(p => {
-
-   const card = document.createElement("div");
-   card.className = "product";
-
-   const name = document.createElement("b");
-   name.textContent =
-    p.product_name || p["product name"] || "Product";
-
-   const details = document.createElement("p");
-
-   details.textContent =
-    "Default: ₹" + (p.price ?? 0) +
-    " | 250g: ₹" + (p.price_250g ?? "-") +
-    " | 500g: ₹" + (p.price_500g ?? "-") +
-    " | 1kg: ₹" + (p.price_1kg ?? "-") +
-    " | 2kg: ₹" + (p.price_2kg ?? "-") +
-    " | 5kg: ₹" + (p.price_5kg ?? "-") +
-    " | Stock: " + (p.stock ?? 0);
-
-   const edit = document.createElement("button");
-   edit.textContent = "Edit";
-   edit.onclick = () => editProduct(p);
-
-   const del = document.createElement("button");
-   del.textContent = "Delete";
-   del.className = "delete";
-   del.onclick = () => deleteProduct(p.id);
-
-   const actions = document.createElement("div");
-   actions.className = "actions";
-
-   actions.append(edit,del);
-
-   card.append(name,details,actions);
-
-   box.appendChild(card);
-
-  });
-
- }catch(error){
-
-  box.textContent = "Loading error: " + error.message;
-
- }
-
-}
-
-function editProduct(p){
-
- setVal("productId",p.id);
-
- setVal("name",p.product_name || p["product name"]);
- setVal("category",p.category);
- setVal("description",p.description);
- setVal("image_url",p.image_url);
- setVal("stock",p.stock);
-
- setVal("price",p.price);
- setVal("price_250g",p.price_250g);
- setVal("price_500g",p.price_500g);
- setVal("price_1kg",p.price_1kg);
- setVal("price_2kg",p.price_2kg);
- setVal("price_5kg",p.price_5kg);
-
- document.getElementById("formTitle").textContent =
-  "Update Product";
-
- window.scrollTo(0,0);
-
-}
-
-async function saveProduct(){
-
- if(!db || !db.from){
-  alert("Supabase connection not found");
-  return;
- }
-
- const name = getVal("name");
-
- if(!name){
-  alert("Please enter product name");
-  return;
- }
-
- const stockValue = getVal("stock");
-
- if(stockValue !== "" && Number(stockValue) < 0){
-  alert("Stock cannot be negative");
-  return;
- }
-
- const product = {
-
-  product_name: name,
-  category: getVal("category"),
-  description: getVal("description"),
-  image_url: getVal("image_url"),
-  stock: Number(stockValue || 0),
-  price: Number(getVal("price") || 0)
-
- };
-
- [
+  "name",
+  "category",
+  "description",
+  "image_url",
+  "stock",
   "price_250g",
   "price_500g",
   "price_1kg",
   "price_2kg",
-  "price_5kg"
- ].forEach(id => {
+  "price_5kg",
+  "price"
+];
 
-  const value = getVal(id);
+function getVal(id){
+  return document.getElementById(id).value.trim();
+}
 
-  product[id] = value === "" ? null : Number(value);
+function setVal(id, value){
+  document.getElementById(id).value = value ?? "";
+}
 
- });
+function previewSelectedImage(input){
+  const preview = document.getElementById("imagePreview");
+  const status = document.getElementById("uploadStatus");
+  if(input.files && input.files[0]){
+    const reader = new FileReader();
+    reader.onload = e => {
+      preview.src = e.target.result;
+      preview.style.display = "block";
+    };
+    reader.readAsDataURL(input.files[0]);
+    status.textContent = "Ready to upload: " + input.files[0].name;
+  }
+}
 
- const id = getVal("productId");
+function syncPreviewFromUrl(){
+  const url = getVal("image_url");
+  const preview = document.getElementById("imagePreview");
+  if(url){
+    preview.src = url;
+    preview.style.display = "block";
+  } else {
+    preview.style.display = "none";
+  }
+}
 
- try{
+async function uploadProductImage(){
+  const fileInput = document.getElementById("imageFile");
+  const statusEl = document.getElementById("uploadStatus");
+  const uploadBtn = document.getElementById("uploadBtn");
 
-  let result;
-
-  if(id){
-
-   result = await db
-    .from("products")
-    .update(product)
-    .eq("id",id);
-
-  }else{
-
-   result = await db
-    .from("products")
-    .insert(product);
-
+  if(!db || !db.storage){
+    alert("Supabase Storage connection not found. Check supabase.js");
+    return;
   }
 
-  if(result.error){
-
-   alert("Save failed: " + result.error.message);
-   return;
-
+  const file = fileInput.files && fileInput.files[0];
+  if(!file){
+    alert("Please select an image file first!");
+    return;
   }
 
-  alert(
-   id
-    ? "Product updated successfully!"
-    : "Product created successfully!"
-  );
+  const cleanExt = (file.name.split(".").pop() || "jpg").toLowerCase();
+  const filePath = `products/${Date.now()}-${Math.floor(Math.random() * 100000)}.${cleanExt}`;
 
-  clearForm();
+  uploadBtn.disabled = true;
+  uploadBtn.textContent = "Uploading...";
+  statusEl.textContent = "Uploading image to Supabase...";
+
+  try{
+    const { error: uploadError } = await db.storage
+      .from(IMAGE_BUCKET)
+      .upload(filePath, file, { upsert: true });
+
+    if(uploadError){
+      statusEl.textContent = "Upload failed: " + uploadError.message;
+      alert("Upload failed: " + uploadError.message);
+      return;
+    }
+
+    const { data: pubData } = db.storage
+      .from(IMAGE_BUCKET)
+      .getPublicUrl(filePath);
+
+    if(pubData && pubData.publicUrl){
+      setVal("image_url", pubData.publicUrl);
+      syncPreviewFromUrl();
+      statusEl.textContent = "✅ Image uploaded successfully!";
+    }
+  } catch(err){
+    statusEl.textContent = "Error: " + err.message;
+    alert("Upload error: " + err.message);
+  } finally {
+    uploadBtn.disabled = false;
+    uploadBtn.textContent = "📤 Upload Image";
+  }
+}
+
+function clearForm(){
+  document.getElementById("productId").value = "";
+  fields.forEach(id => setVal(id, ""));
+  setVal("stock", "0");
+  setVal("is_active", "true");
+  document.getElementById("imageFile").value = "";
+  document.getElementById("uploadStatus").textContent = "";
+  document.getElementById("imagePreview").style.display = "none";
+  document.getElementById("formTitle").textContent = "Create New Product";
+}
+
+async function toggleActiveStatus(p){
+  const currentlyActive = p.is_active !== false;
+  const nextStatus = !currentlyActive;
+
+  const { error } = await db
+    .from("products")
+    .update({ is_active: nextStatus })
+    .eq("id", p.id);
+
+  if(error){
+    alert("Status update failed: " + error.message);
+    return;
+  }
 
   await loadProducts();
+}
 
- }catch(error){
+async function loadProducts(){
+  const box = document.getElementById("products");
 
-  alert("Error: " + error.message);
+  if(!db || !db.from){
+    box.textContent = "Supabase connection not found. Check supabase.js";
+    return;
+  }
 
- }
+  box.textContent = "Loading products...";
 
+  try{
+    const { data, error } = await db
+      .from("products")
+      .select("*")
+      .order("id");
+
+    if(error){
+      box.textContent = "Error: " + error.message;
+      return;
+    }
+
+    box.innerHTML = "";
+
+    if(!data || data.length === 0){
+      box.textContent = "No products available.";
+      return;
+    }
+
+    data.forEach(p => {
+      const isActive = p.is_active !== false;
+
+      const card = document.createElement("div");
+      card.className = "product";
+
+      const top = document.createElement("div");
+      top.className = "product-top";
+
+      const name = document.createElement("b");
+      name.textContent = p.product_name || p["product name"] || "Product";
+
+      const badge = document.createElement("span");
+      badge.className = "status-badge " + (isActive ? "status-active" : "status-inactive");
+      badge.textContent = isActive ? "Active" : "Inactive";
+
+      top.append(name, badge);
+
+      const info = document.createElement("div");
+      info.className = "product-info";
+
+      if(p.image_url){
+        const thumb = document.createElement("img");
+        thumb.src = p.image_url;
+        thumb.className = "product-thumb";
+        thumb.alt = p.product_name || "Product";
+        info.appendChild(thumb);
+      }
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Category: " + (p.category || "-") +
+        " | Default: ₹" + (p.price ?? 0) +
+        " | 250g: ₹" + (p.price_250g ?? "-") +
+        " | 500g: ₹" + (p.price_500g ?? "-") +
+        " | 1kg: ₹" + (p.price_1kg ?? "-") +
+        " | 2kg: ₹" + (p.price_2kg ?? "-") +
+        " | 5kg: ₹" + (p.price_5kg ?? "-") +
+        " | Stock: " + (p.stock ?? 0);
+
+      info.appendChild(details);
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "✏️ Edit";
+      edit.onclick = () => editProduct(p);
+
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "toggle-btn";
+      toggleBtn.textContent = isActive ? "🚫 Set Inactive" : "✅ Set Active";
+      toggleBtn.onclick = () => toggleActiveStatus(p);
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "🗑️ Delete";
+      del.className = "delete";
+      del.onclick = () => deleteProduct(p.id);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      actions.append(edit, toggleBtn, del);
+
+      card.append(top, info, actions);
+      box.appendChild(card);
+    });
+
+  } catch(error){
+    box.textContent = "Loading error: " + error.message;
+  }
+}
+
+function editProduct(p){
+  setVal("productId", p.id);
+  setVal("name", p.product_name || p["product name"]);
+  setVal("category", p.category);
+  setVal("description", p.description);
+  setVal("image_url", p.image_url);
+  setVal("stock", p.stock);
+  setVal("is_active", p.is_active === false ? "false" : "true");
+
+  setVal("price", p.price);
+  setVal("price_250g", p.price_250g);
+  setVal("price_500g", p.price_500g);
+  setVal("price_1kg", p.price_1kg);
+  setVal("price_2kg", p.price_2kg);
+  setVal("price_5kg", p.price_5kg);
+
+  syncPreviewFromUrl();
+  document.getElementById("uploadStatus").textContent = "";
+  document.getElementById("formTitle").textContent = "Update Product";
+  window.scrollTo(0, 0);
+}
+
+async function saveProduct(){
+  if(!db || !db.from){
+    alert("Supabase connection not found");
+    return;
+  }
+
+  const name = getVal("name");
+  if(!name){
+    alert("Please enter product name");
+    return;
+  }
+
+  const stockValue = getVal("stock");
+  if(stockValue !== "" && Number(stockValue) < 0){
+    alert("Stock cannot be negative");
+    return;
+  }
+
+  const product = {
+    product_name: name,
+    category: getVal("category"),
+    description: getVal("description"),
+    image_url: getVal("image_url"),
+    stock: Number(stockValue || 0),
+    price: Number(getVal("price") || 0),
+    is_active: getVal("is_active") === "true"
+  };
+
+  [
+    "price_250g",
+    "price_500g",
+    "price_1kg",
+    "price_2kg",
+    "price_5kg"
+  ].forEach(id => {
+    const value = getVal(id);
+    product[id] = value === "" ? null : Number(value);
+  });
+
+  const id = getVal("productId");
+
+  try{
+    let result;
+    if(id){
+      result = await db.from("products").update(product).eq("id", id);
+    } else {
+      result = await db.from("products").insert(product);
+    }
+
+    if(result.error){
+      alert("Save failed: " + result.error.message);
+      return;
+    }
+
+    alert(id ? "Product updated successfully!" : "Product created successfully!");
+    clearForm();
+    await loadProducts();
+  } catch(error){
+    alert("Error: " + error.message);
+  }
 }
 
 async function deleteProduct(id){
+  if(!confirm("Are you sure you want to delete this product?")){
+    return;
+  }
 
- if(!confirm("Are you sure you want to delete this product?")){
-  return;
- }
+  if(!db || !db.from){
+    alert("Supabase connection not found");
+    return;
+  }
 
- if(!db || !db.from){
-  alert("Supabase connection not found");
-  return;
- }
+  const { error } = await db.from("products").delete().eq("id", id);
+  if(error){
+    alert("Delete failed: " + error.message);
+    return;
+  }
 
- const {error} = await db
-  .from("products")
-  .delete()
-  .eq("id",id);
-
- if(error){
-  alert("Delete failed: " + error.message);
-  return;
- }
-
- alert("Product deleted successfully");
-
- await loadProducts();
-
+  alert("Product deleted successfully");
+  await loadProducts();
 }
 
 loadProducts();
-
 </script>
 </body>
 </html>
-

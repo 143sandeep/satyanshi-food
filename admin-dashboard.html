@@ -1,14 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Satyanshi Food Admin Dashboard</title>
 
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    body {
+      font-family: Georgia, serif;
+      background: #fff4df;
+      color: #063d24;
+    }
+
+    header {
+      background: linear-gradient(135deg, #f8df9c, #fffaf0, #f5d47a);
+      padding: 14px 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 5px 18px #75551d30;
+      border-bottom: 3px solid var(--gold-dark);
+    }
+
+    header p {
+      margin: 8px;
+      color: #063d24;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      background: white;
+      color: #063d24;
+      border: 2px solid #c9a23f;
+      border-radius: 9px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #063d24;
+      color: #f5d47a;
+    }
+
+    .tab-content {
+      display: none !important;
+    }
+
+    .tab-content.active {
+      display: block !important;
+    }
+
+    button {
+      padding: 9px 14px;
+      background: #063d24;
+      color: #f5d47a;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 12px;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    .logout {
+      margin: 8px
+    }
+
+    .product-btn {
+      background: linear-gradient(135deg, #b58a26, #f3d77c);
+      color: #123b1b;
+      font-weight: bold;
+      margin: 8px;
+    }
+
+    .panel,
+    .orders {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      box-shadow: 0 3px 12px #0001;
+    }
+
+    .panel h2,
+    .orders h2 {
+      margin-bottom: 15px
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-head h2,
+    .panel-head h3 {
+      margin: 0
+    }
+
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .date-field {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .date-field label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #063d24;
+    }
+
+    .date-field input,
+    .date-field select {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #c9a23f;
+      border-radius: 7px;
+      font-family: Georgia, serif;
+      background: #fffdf8;
+      color: #063d24;
+    }
+
+    .date-info {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #12613a;
+      font-weight: bold;
+    }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .week-box {
+      background: #fff8e9;
+      border: 1px solid #ead9ae;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .week-box h3 {
+      font-size: 14px;
+      margin-bottom: 8px
+    }
+
+    .week-box strong {
+      font-size: 21px;
+      color: #12613a
+    }
+
+    .week-box p {
+      font-size: 13px;
+      margin-top: 6px
+    }
+
+    .target-amount {
+      font-size: 27px;
+      font-weight: bold;
+      color: #12613a;
+      margin: 8px 0;
+    }
+
+    .progress {
+      height: 15px;
+      background: #eee;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: #16834a;
+      transition: width .3s;
+    }
+
+    .status {
+      font-weight: bold;
+      margin-top: 8px
+    }
+
+    .green {
+      color: #16834a
+    }
+
+    .red {
+      color: #c0392b
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 18px 10px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 3px 12px #0001;
+      cursor: pointer;
+      border: 2px solid transparent;
+      font-family: Georgia, serif;
+    }
+
+    .card h3 {
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: #063d24
+    }
+
+    .card strong {
+      font-size: 24px;
+      color: #12613a
+    }
+
+    .card.active {
+      border-color: #c9a23f;
+      background: #fff8e9;
+    }
+
+    .filter-title {
+      margin-top: 8px;
+      color: #12613a;
+      font-size: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1050px;
+      margin-top: 15px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th {
+      background: #063d24;
+      color: #f5d47a
+    }
+
+    select {
+      padding: 8px;
+      border: 1px solid #c9a23f;
+      border-radius: 6px;
+      background: white;
+      color: #063d24;
+    }
+
+    .accept-btn {
+      background: #16834a;
+      color: white;
+      margin: 2px
+    }
+
+    .reject-btn {
+      background: #c0392b;
+      color: white;
+      margin: 2px
+    }
+
+    .ship-btn {
+      background: #8a5a00;
+      color: #fff8e9;
+      margin: 2px
+    }
+
+    .wa-btn {
+      background: #25D366;
+      color: #fff;
+      font-weight: bold;
+      margin: 2px;
+    }
+
+    .wa-status-btn {
+      background: #075E54;
+      color: #fff;
+      font-weight: bold;
+      margin: 2px;
+    }
+
+    .view-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #d4edda;
+      color: #12613a;
+      font-weight: bold;
+    }
+
+    .unpaid-select {
+      background: #fff0d0;
+      color: #8a5a00;
+      font-weight: bold;
+    }
+
+    #message {
+      padding: 12px 0
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .65);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #fff8e9;
+      border: 3px solid #c9a23f;
+      border-radius: 16px;
+      padding: 25px 20px;
+      text-align: center;
+      box-shadow: 0 8px 30px #0005;
+    }
+
+    .modal-icon {
+      font-size: 38px;
+      margin-bottom: 12px
+    }
+
+    .modal-box h2 {
+      color: #063d24;
+      margin-bottom: 12px;
+      font-size: 21px
+    }
+
+    .modal-box p {
+      color: #4b4b4b;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 22px
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px
+    }
+
+    .modal-buttons button {
+      min-width: 95px;
+      padding: 11px 20px;
+      font-size: 15px;
+      font-weight: bold
+    }
+
+    .yes-btn {
+      background: #16834a;
+      color: white
+    }
+
+    .no-btn {
+      background: #c0392b;
+      color: white
+    }
+
+    @media(max-width:850px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr)
+      }
+
+      .report-grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    @media(max-width:500px) {
+      .container {
+        padding: 12px
+      }
+
+      .panel,
+      .orders {
+        padding: 13px
+      }
+
+      .week-grid,
+      .report-grid {
+        grid-template-columns: 1fr
+      }
+
+      .cards {
+        gap: 9px
+      }
+
+      .card {
+        padding: 17px 7px
+      }
+
+      .card h3 {
+        font-size: 12px
+      }
+
+      .card strong {
+        font-size: 22px
+      }
+    }
+  </style>
+</head>
 <body style="display:none" id="adminBody">
 
   <header>
-    <h1>👑 Satyanshi Food</h1>
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
+          <img
+      src="https://sinartfqfttxgnksqjjj.supabase.co/storage/v1/object/public/product-images/products/1797970555586-16526.jpg"
+      alt="Satyanshi Food Logo"
+      style="width:60px;height:60px;object-fit:contain;background:transparent;mix-blend-mode:multiply;"
+    >
+
+      <h1 style="color:#063d24;margin:0;">Satyanshi Food</h1>
+    </div>
+
     <p id="adminHeaderInfo">Admin Dashboard</p>
 
     <button type="button" class="product-btn" onclick="openAdminProfileModal()">✏️ Edit Admin Profile</button>
     <button type="button" class="logout" onclick="logout()">Logout</button>
-
     <button type="button" class="product-btn" onclick="window.location.href='product-master.html'">
       📦 Product Master
     </button>
@@ -16,103 +489,24 @@
       🎁 Create Offers
     </button>
   </header>
-< class="container">
 
-  <div class="tabs">
-    <button type="button" class="tab-btn active" onclick="switchTab('ordersTab', this)">🛒 Customer Orders</button>
-    <button type="button" class="tab-btn" onclick="switchTab('dateTab', this)">📆 Date Range</button>
-    <button type="button" class="tab-btn" onclick="switchTab('salesTab', this)">📊 Sales & Target</button>
-    <button type="button" class="tab-btn" onclick="switchTab('reportsTab', this)">🧾 Reports</button>
-    <button type="button" class="tab-btn" onclick="switchTab('reviewsTab', this)">⭐ Reviews</button>
-    <button type="button" class="tab-btn" onclick="switchTab('expensesTab', this)">🛡️ Admin Expenses</button>
-    <button type="button" class="tab-btn" onclick="switchTab('customersTab', this)">🧑‍💼 Customers (1 Month)</button>
-    <button type="button" class="tab-btn" onclick="switchTab('teamTab', this)">👥 Admin / Superior Users</button>
-    <button type="button" class="tab-btn" onclick="switchTab('passwordTab', this)">🔑 Password Reset</button>
-  </div>
+  <div class="container">
 
-    
-
-    <!-- TAB: DATE RANGE -->
-    <div id="dateTab" class="tab-content">
-      <div class="panel">
-        <h2>📆 Dashboard Date Range</h2>
-        <div class="date-bar">
-          <div class="date-field">
-            <label for="fromDate">From Date</label>
-            <input type="date" id="fromDate">
-          </div>
-          <div class="date-field">
-            <label for="toDate">To Date</label>
-            <input type="date" id="toDate">
-          </div>
-          <button type="button" onclick="applyDateRange()">Apply</button>
-          <button type="button" class="product-btn" style="margin:0" onclick="setQuickRange(7)">Last 7 Days</button>
-          <button type="button" class="product-btn" style="margin:0" onclick="setQuickRange(30)">Last 30 Days</button>
-          <button type="button" class="logout" style="margin:0" onclick="loadAllOrdersRange()">All Dates</button>
-        </div>
-        <div class="date-info" id="dateRangeInfo"></div>
-      </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('ordersTab', this)">🛒 Customer Orders</button>
+      <button type="button" class="tab-btn" onclick="switchTab('dateTab', this)">📆 Date Range</button>
+      <button type="button" class="tab-btn" onclick="switchTab('salesTab', this)">📊 Sales & Target</button>
+      <button type="button" class="tab-btn" onclick="switchTab('reportsTab', this)">🧾 Reports</button>
+      <button type="button" class="tab-btn" onclick="switchTab('reviewsTab', this)">⭐ Reviews</button>
+      <button type="button" class="tab-btn" onclick="switchTab('expensesTab', this)">🛡️ Admin Expenses</button>
+      <button type="button" class="tab-btn" onclick="switchTab('customersTab', this)">🧑‍💼 Customers (1 Month)</button>
+      <button type="button" class="tab-btn" onclick="switchTab('teamTab', this)">👥 Admin / Superior Users</button>
+      <button type="button" class="tab-btn" onclick="switchTab('passwordTab', this)">🔑 Password Reset</button>
     </div>
 
-    <!-- TAB: SALES & TARGET -->
-    <div id="salesTab" class="tab-content">
-      <div class="panel">
-        <h2>📊 Sales Summary</h2>
-        <div class="week-grid">
-          <div class="week-box">
-            <h3>Today's Sales</h3>
-            <strong id="todaySales">₹0</strong>
-          </div>
-          <div class="week-box">
-            <h3>This Month Sales</h3>
-            <strong id="monthSales">₹0</strong>
-          </div>
-        </div>
-      </div>
-      <!-- Weekly Target & Last 4 Weeks panels ni ikkada paste cheyandi -->
-    </div>
 
-    <!-- TAB: ORDERS (Default ga idhi matrame open avuthundhi) -->
+    <!-- TAB 1: CUSTOMER ORDERS (DEFAULT ACTIVE) -->
     <div id="ordersTab" class="tab-content active">
-      <!-- Mee <div class="cards"> & <div class="orders"> ikkada paste cheyandi -->
-    </div>
-
-    <!-- TAB: REPORTS -->
-    <div id="reportsTab" class="tab-content">
-      <!-- Mee dateReportPanel & yearReportPanel ikkada paste cheyandi -->
-    </div>
-
-    <!-- TAB: REVIEWS -->
-    <div id="reviewsTab" class="tab-content">
-      <!-- Mee Customer Reviews <div class="orders"> ikkada paste cheyandi -->
-    </div>
-
-    <!-- TAB: PASSWORD RESET -->
-    <div id="passwordTab" class="tab-content">
-      <!-- Mee dashboardPasswordPanel ikkada paste cheyandi -->
-    </div>
-    
-
-
-      <div class="panel">
-        <h2>🎯 Weekly Sales Target</h2>
-        <p>This Week Target</p>
-        <div class="target-amount" id="weeklyTarget">₹3,000</div>
-        <p>Current Week Sales</p>
-        <div class="target-amount" id="weeklySales">₹0</div>
-        <div class="progress">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-        <p id="progressText">0% Completed</p>
-        <p class="status" id="targetStatus">Target Not Reached</p>
-        <p id="nextTarget" style="margin-top:10px"></p>
-      </div>
-
-      <div class="panel">
-        <h2>📅 Last 4 Weeks Report</h2>
-        <div class="week-grid" id="fourWeeks"></div>
-      </div>
-
       <div class="cards">
         <button class="card active" onclick="showOrders('All',this)">
           <h3>Total Orders</h3><strong id="totalOrders">0</strong>
@@ -146,11 +540,94 @@
         </button>
       </div>
 
+      <div class="orders">
+        <h2>🛒 Customer Orders</h2>
+        <div class="filter-title" id="filterTitle">Showing All Orders</div>
+        <div id="message">Loading orders...</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Mobile</th>
+                <th>Products</th>
+                <th>Total</th>
+                <th>Order Action</th>
+                <th>Payment</th>
+                <th>WhatsApp / Feedback</th>
+              </tr>
+            </thead>
+            <tbody id="orderList"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: DATE RANGE -->
+    <div id="dateTab" class="tab-content">
+      <div class="panel">
+        <h2>📆 Dashboard Date Range</h2>
+        <div class="date-bar">
+          <div class="date-field">
+            <label for="fromDate">From Date</label>
+            <input type="date" id="fromDate">
+          </div>
+          <div class="date-field">
+            <label for="toDate">To Date</label>
+            <input type="date" id="toDate">
+          </div>
+          <button type="button" onclick="applyDateRange()">Apply</button>
+          <button type="button" class="product-btn" style="margin:0" onclick="setQuickRange(7)">Last 7 Days</button>
+          <button type="button" class="product-btn" style="margin:0" onclick="setQuickRange(30)">Last 30 Days</button>
+          <button type="button" class="logout" style="margin:0" onclick="loadAllOrdersRange()">All Dates</button>
+        </div>
+        <div class="date-info" id="dateRangeInfo"></div>
+      </div>
+    </div>
+    <!-- TAB 3: SALES & TARGET -->
+    <div id="salesTab" class="tab-content">
+      <div class="panel">
+        <h2>📊 Sales Summary</h2>
+        <div class="week-grid">
+          <div class="week-box">
+            <h3>Today's Sales</h3>
+            <strong id="todaySales">₹0</strong>
+          </div>
+          <div class="week-box">
+            <h3>This Month Sales</h3>
+            <strong id="monthSales">₹0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🎯 Weekly Sales Target</h2>
+        <p>This Week Target</p>
+        <div class="target-amount" id="weeklyTarget">₹3,000</div>
+        <p>Current Week Sales</p>
+        <div class="target-amount" id="weeklySales">₹0</div>
+        <div class="progress">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <p id="progressText">0% Completed</p>
+        <p class="status" id="targetStatus">Target Not Reached</p>
+        <p id="nextTarget" style="margin-top:10px"></p>
+      </div>
+
+      <div class="panel">
+        <h2>📅 Last 4 Weeks Report</h2>
+        <div class="week-grid" id="fourWeeks"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: REPORTS -->
+    <div id="reportsTab" class="tab-content">
       <div class="panel" id="dateReportPanel">
         <div class="panel-head">
           <h2>🧾 Date-Range Orders Report</h2>
-          <button type="button" class="product-btn" style="margin:0" onclick="exportDateReportCSV()">⬇ Export
-            CSV</button>
+          <button type="button" class="product-btn" style="margin:0" onclick="exportDateReportCSV()">⬇ Export CSV</button>
         </div>
 
         <div class="report-grid">
@@ -193,8 +670,7 @@
             <div class="date-field" style="min-width:130px;flex:0">
               <select id="reportYear" onchange="renderYearReport()"></select>
             </div>
-            <button type="button" class="product-btn" style="margin:0" onclick="exportYearReportCSV()">⬇ Export Year
-              CSV</button>
+            <button type="button" class="product-btn" style="margin:0" onclick="exportYearReportCSV()">⬇ Export Year CSV</button>
           </div>
         </div>
 
@@ -244,28 +720,10 @@
           </table>
         </div>
       </div>
+    </div>
 
-      <!-- DASHBOARD PASSWORD RESET CARD -->
-      <div class="panel" id="dashboardPasswordPanel">
-        <div class="panel-head">
-          <h2>🔑 Admin / Superior Password Reset</h2>
-        </div>
-        <form class="date-bar" onsubmit="submitDashboardPasswordReset(event)">
-          <div class="date-field">
-            <label for="dashResetUserSelect">Admin / Superior User</label>
-            <select id="dashResetUserSelect" required>
-              <option value="">Loading users...</option>
-            </select>
-          </div>
-          <div class="date-field" style="max-width:220px">
-            <label for="dashResetPassword">New Password (min 6 chars)</label>
-            <input type="password" id="dashResetPassword" minlength="6" placeholder="Enter new password" required>
-          </div>
-          <button type="submit" class="product-btn" style="margin:0">Update Password</button>
-        </form>
-        <div class="date-info" id="dashPasswordStatus"></div>
-      </div>
-
+    <!-- TAB 5: REVIEWS -->
+    <div id="reviewsTab" class="tab-content">
       <div class="orders">
         <h2>⭐ Customer Reviews</h2>
         <div id="reviewMessage">Loading reviews...</div>
@@ -285,40 +743,13 @@
           </table>
         </div>
       </div>
-
-      <div class="orders">
-        <h2>🛒 Customer Orders</h2>
-        <div class="filter-title" id="filterTitle">Showing All Orders</div>
-        <div id="message">Loading orders...</div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Mobile</th>
-                <th>Products</th>
-                <th>Total</th>
-                <th>Order Action</th>
-                <th>Payment</th>
-              </tr>
-            </thead>
-            <tbody id="orderList"></tbody>
-          </table>
-        </div>
-      </div>
-
     </div>
-
-    <!-- TAB 2: ADMIN EXPENSES -->
+    <!-- TAB 6: ADMIN EXPENSES -->
     <div id="expensesTab" class="tab-content">
-
       <div class="panel">
         <div class="panel-head">
           <h2>🛡️ Admin Payment / Expense Entry & Report</h2>
-          <button type="button" class="product-btn" style="margin:0" onclick="exportAdminExpenseCSV()">⬇ Export Admin
-            CSV</button>
+          <button type="button" class="product-btn" style="margin:0" onclick="exportAdminExpenseCSV()">⬇ Export Admin CSV</button>
         </div>
 
         <form class="date-bar" onsubmit="saveAdminExpense(event)">
@@ -417,12 +848,10 @@
           </div>
         </div>
       </div>
-
     </div>
 
-    <!-- TAB 3: CUSTOMERS (1 MONTH + ADD + FRONTEND DELETE) -->
+    <!-- TAB 7: CUSTOMERS -->
     <div id="customersTab" class="tab-content">
-
       <div class="panel">
         <div class="panel-head">
           <h2>🧑‍💼 Customer Data (1-Month Window)</h2>
@@ -474,12 +903,10 @@
         </form>
         <div class="date-info" id="customerStatusMsg"></div>
       </div>
-
     </div>
 
-    <!-- TAB 4: ADMIN / SUPERIOR USERS ONLY -->
+    <!-- TAB 8: ADMIN / SUPERIOR USERS -->
     <div id="teamTab" class="tab-content">
-
       <div class="panel">
         <div class="panel-head">
           <h2>👥 Admin & Superior Users Only (Customers Hidden)</h2>
@@ -533,12 +960,34 @@
           </table>
         </div>
       </div>
+    </div>
 
+    <!-- TAB 9: PASSWORD RESET -->
+    <div id="passwordTab" class="tab-content">
+      <div class="panel" id="dashboardPasswordPanel">
+        <div class="panel-head">
+          <h2>🔑 Admin / Superior Password Reset</h2>
+        </div>
+        <form class="date-bar" onsubmit="submitDashboardPasswordReset(event)">
+          <div class="date-field">
+            <label for="dashResetUserSelect">Admin / Superior User</label>
+            <select id="dashResetUserSelect" required>
+              <option value="">Loading users...</option>
+            </select>
+          </div>
+          <div class="date-field" style="max-width:220px">
+            <label for="dashResetPassword">New Password (min 6 chars)</label>
+            <input type="password" id="dashResetPassword" minlength="6" placeholder="Enter new password" required>
+          </div>
+          <button type="submit" class="product-btn" style="margin:0">Update Password</button>
+        </form>
+        <div class="date-info" id="dashPasswordStatus"></div>
+      </div>
     </div>
 
   </div>
 
-  <!-- EDIT LOGGED-IN ADMIN PROFILE MODAL -->
+  <!-- MODALS -->
   <div class="modal-overlay" id="profileModal">
     <div class="modal-box">
       <div class="modal-icon">✏️</div>
@@ -560,7 +1009,6 @@
     </div>
   </div>
 
-  <!-- RESET STAFF PASSWORD MODAL -->
   <div class="modal-overlay" id="passwordModal">
     <div class="modal-box">
       <div class="modal-icon">🔑</div>
@@ -597,25 +1045,30 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-
   <script>
     const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const ALLOWED_ROLES = ["admin", "superior", "customer"];
-function switchTab(tabId, btn) {
-  document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-  document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
 
-  const target = document.getElementById(tabId);
-  if (!target) {
-    console.error("Tab not found:", tabId);
-    alert("HTML lo ee ID ledhu: " + tabId);
-    return;
-  }
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-content").forEach(el => {
+        el.classList.remove("active");
+        el.style.setProperty("display", "none", "important");
+      });
+      document.querySelectorAll(".tab-btn").forEach(el => {
+        el.classList.remove("active");
+      });
 
-  target.classList.add("active");
-  if (btn) btn.classList.add("active");
-}
+      const target = document.getElementById(tabId);
+      if (!target) {
+        console.error("Tab not found:", tabId);
+        alert("HTML lo ee ID ledhu: " + tabId);
+        return;
+      }
 
+      target.classList.add("active");
+      target.style.setProperty("display", "block", "important");
+      if (btn) btn.classList.add("active");
+    }
 
     function showConfirm(message) {
       return new Promise(resolve => {
@@ -785,7 +1238,6 @@ function switchTab(tabId, btn) {
       await supabaseClient.auth.signOut();
       window.location.href = "login.html";
     }
-
     let allOrders = [];
     let yearOrders = [];
     let adminStaffUsers = [];
@@ -1221,7 +1673,6 @@ function switchTab(tabId, btn) {
       await loadTeamUsers();
       await loadCustomers();
     }
-
     function setQuickRange(days) {
       showAllDates = false;
       const today = new Date();
@@ -1696,12 +2147,12 @@ function switchTab(tabId, btn) {
         const label = week.current ? "Current Week" : "Week " + (recent.length - index);
         const statusText = week.reached ? "✅ Reached" : "❌ Not Reached";
         div.innerHTML = `
-<h3>${label}</h3>
-<p>${localDateKey(week.start)} to ${localDateKey(new Date(week.end.getTime() - 86400000))}</p>
-<strong>${rupees(week.sales)}</strong>
-<p>Target: ${rupees(week.target)}</p>
-<p>${statusText}</p>
-`;
+          <h3>${label}</h3>
+          <p>${localDateKey(week.start)} to ${localDateKey(new Date(week.end.getTime() - 86400000))}</p>
+          <strong>${rupees(week.sales)}</strong>
+          <p>Target: ${rupees(week.target)}</p>
+          <p>${statusText}</p>
+        `;
         box.appendChild(div);
       });
     }
@@ -1882,13 +2333,59 @@ function switchTab(tabId, btn) {
       a.download = `satyanshi-year-report-${targetYear}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-    }
-
-    function showOrders(filter, button) {
+    }    function showOrders(filter, button) {
       currentFilter = filter;
       document.querySelectorAll(".cards .card").forEach(card => card.classList.remove("active"));
       if (button) button.classList.add("active");
       displayOrders();
+    }
+
+    function sendOrderStatusWhatsApp(order) {
+      const orderId = order.order_id || ("SAT" + order.id);
+      const status = getStatus(order);
+      const name = order.customer_name || "Customer";
+      const total = Number(order.total_amount || 0).toFixed(2);
+      const cleanMobile = String(order.mobile || "").replace(/\D/g, "");
+      const waNumber = cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile;
+
+      const messages = {
+        "Pending": `Namaskaram ${name}! 🙏\nMee Satyanshi Food order (*${orderId}*, Total: ₹${total}) receive ayyindhi. Memu twaralone confirm chesthamu.`,
+        "Accepted": `Namaskaram ${name}! ✅\nMee order (*${orderId}*, Total: ₹${total}) *Accepted*! Memu mee homemade Godavari items fresh ga prepare chesthunnamu.`,
+        "Ready to Ship": `Namaskaram ${name}! 📦\nMee order (*${orderId}*) neat ga pack ayyi *Ready to Ship* ga undhi. Twaralone dispatch chesthamu!`,
+        "Shipped": `Namaskaram ${name}! 🚚\nMee order (*${orderId}*) *Shipped* ayyindhi! Twaralone mee address ki cheruthundhi.`,
+        "Out for Delivery": `Namaskaram ${name}! 🛵\nMee order (*${orderId}*) *Out for Delivery* lo undhi. Dayachesi mee phone available ga unchandi.`,
+        "Delivered": `Namaskaram ${name}! 🎉\nMee order (*${orderId}*) successfully *Delivered* ayyindhi! Ma homemade Godavari ruchulanu enjoy cheyandi. ❤️`,
+        "Rejected": `Namaskaram ${name}! 🙏\nKshaminchandi, mee order (*${orderId}*) current availability valla *Rejected* ayyindhi. Edaina help kosam contact cheyandi.`
+      };
+
+      const msg = messages[status] || `Namaskaram ${name}! 🙏\nMee order (*${orderId}*) current status: *${status}*.\nTotal: ₹${total}`;
+      if (waNumber) {
+        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+      } else {
+        alert("Customer mobile number ledhu!");
+      }
+    }
+
+    function sendFeedbackLink(order) {
+      const orderId = order.order_id || ("SAT" + order.id);
+      const name = order.customer_name || "Customer";
+      const feedbackUrl = `${window.location.origin}/feedback.html?orderId=${encodeURIComponent(orderId)}`;
+      const cleanMobile = String(order.mobile || "").replace(/\D/g, "");
+      const waNumber = cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile;
+
+      const msg =
+        `Namaskaram ${name}! 🙏\n` +
+        `Satyanshi Food nundi mee order (*${orderId}*) bagundha?\n\n` +
+        `Dayachesi kinda link click chesi mee valuable feedback ivvandi (details type cheyalsina avasaram ledhu):\n` +
+        `${feedbackUrl}\n\n` +
+        `Thank you for supporting homemade Godavari foods! ❤️`;
+
+      if (waNumber) {
+        window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank");
+      } else {
+        navigator.clipboard?.writeText(feedbackUrl);
+        alert("Customer mobile number ledhu. Feedback link copy ayyindhi:\n" + feedbackUrl);
+      }
     }
 
     async function updateOrderStatus(order, newStatus) {
@@ -2103,6 +2600,24 @@ function switchTab(tabId, btn) {
         }
 
         row.appendChild(paymentCell);
+
+        const waCell = document.createElement("td");
+
+        const statusWaBtn = document.createElement("button");
+        statusWaBtn.type = "button";
+        statusWaBtn.className = "wa-status-btn";
+        statusWaBtn.textContent = "📲 Status Msg";
+        statusWaBtn.onclick = () => sendOrderStatusWhatsApp(order);
+
+        const feedbackWaBtn = document.createElement("button");
+        feedbackWaBtn.type = "button";
+        feedbackWaBtn.className = "wa-btn";
+        feedbackWaBtn.textContent = "💬 Feedback Link";
+        feedbackWaBtn.onclick = () => sendFeedbackLink(order);
+
+        waCell.append(statusWaBtn, feedbackWaBtn);
+        row.appendChild(waCell);
+
         list.appendChild(row);
       });
     }
@@ -2307,23 +2822,8 @@ function switchTab(tabId, btn) {
         await loadCustomerReviews();
       }
     }
-function showOnlySection(sectionId, btn) {
-  // Migatha anni sections hide chesthundhi
-  document.querySelectorAll(".admin-section").forEach(sec => {
-    sec.classList.remove("active-section");
-  });
-  // Menu button active color marchuthundhi
-  document.querySelectorAll(".section-menu button").forEach(b => {
-    b.classList.remove("active");
-  });
-  // Click chesina section matrame chupisthundhi
-  const target = document.getElementById(sectionId);
-  if (target) target.classList.add("active-section");
-  if (btn) btn.classList.add("active");
-}
 
     initializeDashboard();
-    
   </script>
 
 </body>
