@@ -1,8 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="mq84S7fBozu9iCnlGKsuxIbSVb71grNTsV6rwq_OiPk" />
-  <meta charset="UTF-8">
+  <meta name="google-site-verification" content="TDGx48UScyENWDjPIiZVcaUdW5fmmEuDMkhSfa2lZKo" />
+    <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Satyanshi Food | Godavari Traditional Foods</title>
 
@@ -198,8 +199,32 @@
       padding:13px 20px;border-radius:30px;border:2px solid var(--gold-light);
       box-shadow:0 6px 20px rgba(0,0,0,0.3);font-family:Georgia,serif;
       font-size:15px;font-weight:bold;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+      transition:transform 0.2s ease;
     }
     #floatingCartBtn:hover{transform:translateY(-2px)}
+    #floatingCartBtn.cart-bump{animation:cartBump 0.35s ease}
+    @keyframes cartBump{
+      0%{transform:scale(1)}
+      40%{transform:scale(1.22)}
+      100%{transform:scale(1)}
+    }
+    .fly-cart-item{
+      position:fixed;
+      z-index:10001;
+      width:52px;
+      height:52px;
+      border-radius:50%;
+      object-fit:cover;
+      border:2px solid var(--gold);
+      box-shadow:0 6px 18px rgba(0,0,0,0.35);
+      pointer-events:none;
+      background:var(--gold-light);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:22px;
+      transition:left 0.65s cubic-bezier(0.22,1,0.36,1), top 0.65s cubic-bezier(0.22,1,0.36,1), width 0.65s ease, height 0.65s ease, opacity 0.65s ease;
+    }
     @media(max-width:700px){
       header{justify-content:center;text-align:center}
       .hero h1{font-size:28px}.hero{padding:45px 12px}
@@ -345,7 +370,7 @@
   <h2 class="section-title">Our Growing Family</h2>
   <div class="stats">
     <div class="stat-card"><strong id="visitorCount">0</strong>Visitors</div>
-    <div class="stat-card"><strong id="orderCount">0</strong>Orders</div>
+    <div class="stat-card"><strong id="orderCount">100+</strong>Orders</div>
   </div>
 </section>
 
@@ -438,10 +463,18 @@
 <div id="sfToast">✅ Added to Cart!</div>
 <script>
 const db = window.supabaseClient;
+const BASE_ORDER_COUNT = 100;
 
 let allProducts = [];
 let currentCategory = "All";
 let currentUserRole = "";
+
+function closeAllModals(){
+  ["cartModal","ordersModal","pendingOrdersModal","welcomeOfferModal"].forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.style.display = "none";
+  });
+}
 
 function showToast(msg){
   const toast = document.getElementById("sfToast");
@@ -449,6 +482,45 @@ function showToast(msg){
   toast.textContent = msg;
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 2000);
+}
+
+function animateFlyToCart(sourceBtn, imageUrl){
+  const cartBtn = document.getElementById("floatingCartBtn");
+  if(!sourceBtn || !cartBtn) return;
+
+  const startRect = sourceBtn.getBoundingClientRect();
+  const endRect = cartBtn.getBoundingClientRect();
+
+  const flyer = document.createElement(imageUrl ? "img" : "div");
+  flyer.className = "fly-cart-item";
+  if(imageUrl){
+    flyer.src = imageUrl;
+    flyer.onerror = () => { flyer.style.display = "none"; };
+  }else{
+    flyer.textContent = "🛒";
+  }
+
+  flyer.style.left = (startRect.left + startRect.width / 2 - 26) + "px";
+  flyer.style.top = (startRect.top + startRect.height / 2 - 26) + "px";
+  flyer.style.opacity = "1";
+  document.body.appendChild(flyer);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      flyer.style.left = (endRect.left + endRect.width / 2 - 10) + "px";
+      flyer.style.top = (endRect.top + endRect.height / 2 - 10) + "px";
+      flyer.style.width = "18px";
+      flyer.style.height = "18px";
+      flyer.style.opacity = "0.2";
+    });
+  });
+
+  setTimeout(() => {
+    flyer.remove();
+    cartBtn.classList.remove("cart-bump");
+    void cartBtn.offsetWidth;
+    cartBtn.classList.add("cart-bump");
+  }, 670);
 }
 
 function clearCart(){
@@ -548,7 +620,7 @@ function displayProducts(){
         </select>
         <p id="price-${p.id}">Price: ₹${options.length?options[0].price:Number(p.price||0)}</p>
         <input type="number" id="qty-${p.id}" min="1" max="${stock||1}" value="1" ${available&&options.length?'':'disabled'}>
-        <button onclick="addToCart(${p.id})" ${available&&options.length?'':'disabled'}>Add to Cart</button>
+        <button onclick="addToCart(${p.id}, this)" ${available&&options.length?'':'disabled'}>Add to Cart</button>
       </div>
     </div>`;
   }).join("");
@@ -574,7 +646,7 @@ function filterProducts(category,button){
   displayProducts();
 }
 
-function addToCart(id){
+function addToCart(id, btnEl){
   const p=allProducts.find(x=>String(x.id)===String(id));
   if(!p)return alert("Product not found.");
   const stock=Number(p.stock||0);
@@ -595,10 +667,15 @@ function addToCart(id){
     cart.push({id:p.id,product_name:p.product_name,weight:option.weight,price:option.price,quantity:qty,image_url:p.image_url||""});
   }
   saveCart(cart);
+  animateFlyToCart(btnEl, p.image_url || "");
   showToast("✅ Added to Cart!");
 }
 
-function openCart(){ renderCart(); document.getElementById("cartModal").style.display="flex"; }
+function openCart(){
+  closeAllModals();
+  renderCart();
+  document.getElementById("cartModal").style.display="flex";
+}
 function closeCart(){ document.getElementById("cartModal").style.display="none"; }
 
 function renderCart(){
@@ -651,8 +728,8 @@ function proceedBooking(){
   if(!getCart().length)return alert("Your cart is empty.");
   location.href="booking.html";
 }
-
 async function openOrders(){
+  closeAllModals();
   document.getElementById("ordersModal").style.display="flex";
   const list=document.getElementById("myOrdersList");
   list.innerHTML='<p>Loading orders...</p>';
@@ -714,6 +791,7 @@ async function loadReviews(){
       </div>`;
   }).join("");
 }
+
 async function loadStats(){
   const visitorElement=document.getElementById("visitorCount");
   const orderElement=document.getElementById("orderCount");
@@ -725,12 +803,19 @@ async function loadStats(){
       localStorage.setItem("sfVisitorKey",visitorKey);
     }
     const {data,error}=await db.rpc("get_website_counts",{visitor_key:visitorKey});
-    if(error){ console.error("Website Stats Error:",error); return; }
+    if(error){
+      console.error("Website Stats Error:",error);
+      orderElement.textContent = BASE_ORDER_COUNT + "+";
+      return;
+    }
     const stats=Array.isArray(data)?data[0]:data;
     if(!stats)return;
     visitorElement.textContent=Number(stats.total_visitors??0).toLocaleString("en-IN");
-    orderElement.textContent=Number(stats.total_orders??0).toLocaleString("en-IN");
-  }catch(error){ console.error("Website Stats Error:",error); }
+    orderElement.textContent=(BASE_ORDER_COUNT + Number(stats.total_orders??0)).toLocaleString("en-IN") + "+";
+  }catch(error){
+    console.error("Website Stats Error:",error);
+    orderElement.textContent = BASE_ORDER_COUNT + "+";
+  }
 }
 
 async function checkLogin(){
@@ -845,6 +930,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
 });
 
 function openPendingOrdersModal() {
+  closeAllModals();
   const modal = document.getElementById("pendingOrdersModal");
   if (!modal) return;
   modal.style.display = "flex";
@@ -856,44 +942,7 @@ function closePendingOrdersModal() {
   if (modal) modal.style.display = "none";
 }
 
-async function loadPendingOrdersInIndex() {
-  const listDiv = document.getElementById("pendingOrdersList");
-  if (!listDiv) return;
-  if (!db) { listDiv.innerHTML = "<p style='color:red;'>Supabase client not found.</p>"; return; }
-  const isAllowed = ["admin", "superior", "superuser", "super_user"].includes(currentUserRole);
-  if (!isAllowed) { listDiv.innerHTML = "<p style='color:red;'>Only Admin or Superior can view pending orders.</p>"; return; }
-  listDiv.innerHTML = "Loading pending orders...";
-  const { data: orders, error } = await db.from("orders").select("*").not("order_status", "in", "(Delivered,Cancelled)").order("id", { ascending: false });
-  if (error) { listDiv.innerHTML = `<p style="color:red;">Error: ${escapeHTML(error.message)}</p>`; return; }
-  if (!orders || orders.length === 0) { listDiv.innerHTML = `<p style="color:#13733b;font-weight:bold;text-align:center;">🎉 Anni orders deliver ayipoyayi!</p>`; return; }
-  const statuses = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered", "Cancelled"];
-  listDiv.innerHTML = orders.map(order => {
-    const orderId = order.order_id || ("SAT" + order.id);
-    const currentStatus = order.order_status || "Pending";
-    const products = Array.isArray(order.products) ? order.products : [];
-    const itemsHtml = products.map(p => `<li>${escapeHTML(p.product_name || p.name)} (${escapeHTML(p.weight || "Standard")}) × ${Number(p.quantity || 1)}</li>`).join("");
-    const optionsHtml = statuses.map(st => `<option value="${st}" ${st === currentStatus ? "selected" : ""}>${st}</option>`).join("");
-    return `
-      <div class="pending-order-card" id="order-card-${order.id}">
-        <div class="pending-order-top">
-          <strong>🧾 ${escapeHTML(orderId)}</strong>
-          <span class="pending-status-badge">${escapeHTML(currentStatus)}</span>
-        </div>
-        <p class="pending-order-meta"><strong>👤:</strong> ${escapeHTML(order.customer_name || "")} | <strong>📱:</strong> <a href="tel:${escapeHTML(order.mobile || "")}">${escapeHTML(order.mobile || "")}</a></p>
-        <p class="pending-order-meta"><strong>📍:</strong> ${escapeHTML(order.address || "")}, ${escapeHTML(order.city || "")} - ${escapeHTML(order.pincode || "")}</p>
-        <p class="pending-order-meta"><strong>⚖️ Weight:</strong> ${escapeHTML(order.total_weight || "N/A")} | <strong>🚚 Fee:</strong> ₹${Number(order.delivery_fee || 0).toFixed(2)} | <strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
-        ${order.delivery_note ? `<p class="pending-order-note"><strong>📝 Note:</strong> ${escapeHTML(order.delivery_note)}</p>` : ""}
-        <ul class="pending-order-items">${itemsHtml}</ul>
-        <div class="pending-action-row">
-          <select id="status-select-${order.id}" class="pending-status-select">${optionsHtml}</select>
-          <button type="button" class="pending-update-btn" onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">✅ Update Status</button>
-          <button type="button" class="pending-wa-btn" onclick="sendFeedbackLink('${escapeHTML(orderId)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">💬 Feedback Link</button>
-        </div>
-      </div>`;
-  }).join("");
-}
-
-    const NEXT_STAGE_MAP = {
+  const NEXT_STAGE_MAP = {
   "Accepted": { label: "Ready to Ship", nextStatus: "Ready to Ship" },
   "Ready to Ship": { label: "Ship", nextStatus: "Shipped" },
   "Shipped": { label: "Out for Delivery", nextStatus: "Out for Delivery" },
@@ -916,25 +965,25 @@ async function loadPendingOrdersInIndex() {
 
   if (error) { listDiv.innerHTML = `<p style="color:red;">Error: ${escapeHTML(error.message)}</p>`; return; }
   if (!orders || orders.length === 0) {
-    listDiv.innerHTML = `<p style="color:#13733b;font-weight:bold;text-align:center;">🎉 Anni orders deliver ayipoyayi!</p>`;
+    listDiv.innerHTML = `<p style="color:#13733b;font-weight:bold;text-align:center;">🎉 All orders have been delivered!</p>`;
     return;
   }
 
   listDiv.innerHTML = orders.map(order => {
-    const orderId = order.order_id || ("SAT" + order.id);
+    const orderId = order.order_id || String(order.id);
     const currentStatus = order.order_status || "Pending";
+    const totalAmount = Number(order.total_amount || 0).toFixed(2);
     const products = Array.isArray(order.products) ? order.products : [];
     const itemsHtml = products.map(p =>
       `<li>${escapeHTML(p.product_name || p.name)} (${escapeHTML(p.weight || "Standard")}) × ${Number(p.quantity || 1)}</li>`
     ).join("");
 
-    // Pending ayithe Accept & Reject buttons; lekapothe next stage button
     let actionButtonsHtml = "";
     if (currentStatus === "Pending") {
       actionButtonsHtml = `
         <button type="button" class="pending-update-btn"
           style="background:#13733b;color:#fff;border:0;"
-          onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', 'Accepted', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">
+          onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', 'Accepted', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}', '${totalAmount}')">
           ✅ Accept
         </button>
         <button type="button" class="pending-update-btn"
@@ -947,7 +996,7 @@ async function loadPendingOrdersInIndex() {
       const nextStage = NEXT_STAGE_MAP[currentStatus];
       actionButtonsHtml = `
         <button type="button" class="pending-update-btn"
-          onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', '${escapeHTML(nextStage.nextStatus)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">
+          onclick="updateOrderStatusFromModal(${order.id}, '${escapeHTML(orderId)}', '${escapeHTML(nextStage.nextStatus)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}', '${totalAmount}')">
           ➡️ ${escapeHTML(nextStage.label)}
         </button>
       `;
@@ -956,18 +1005,18 @@ async function loadPendingOrdersInIndex() {
     return `
       <div class="pending-order-card" id="order-card-${order.id}">
         <div class="pending-order-top">
-          <strong>🧾 ${escapeHTML(orderId)}</strong>
+          <strong>🧾 #${escapeHTML(orderId)}</strong>
           <span class="pending-status-badge">${escapeHTML(currentStatus)}</span>
         </div>
         <p class="pending-order-meta"><strong>👤:</strong> ${escapeHTML(order.customer_name || "")} | <strong>📱:</strong> <a href="tel:${escapeHTML(order.mobile || "")}">${escapeHTML(order.mobile || "")}</a></p>
         <p class="pending-order-meta"><strong>📍:</strong> ${escapeHTML(order.address || "")}, ${escapeHTML(order.city || "")} - ${escapeHTML(order.pincode || "")}</p>
-        <p class="pending-order-meta"><strong>⚖️ Weight:</strong> ${escapeHTML(order.total_weight || "N/A")} | <strong>🚚 Fee:</strong> ₹${Number(order.delivery_fee || 0).toFixed(2)} | <strong>Total:</strong> ₹${Number(order.total_amount || 0).toFixed(2)}</p>
+        <p class="pending-order-meta"><strong>⚖️ Weight:</strong> ${escapeHTML(order.total_weight || "N/A")} | <strong>🚚 Fee:</strong> ₹${Number(order.delivery_fee || 0).toFixed(2)} | <strong>Total:</strong> ₹${totalAmount}</p>
         ${order.delivery_note ? `<p class="pending-order-note"><strong>📝 Note:</strong> ${escapeHTML(order.delivery_note)}</p>` : ""}
         <ul class="pending-order-items">${itemsHtml}</ul>
         <div class="pending-action-row">
           ${actionButtonsHtml}
           <button type="button" class="pending-wa-btn"
-            onclick="sendFeedbackLink('${escapeHTML(orderId)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}')">
+            onclick="sendFeedbackLink('${escapeHTML(orderId)}', '${escapeHTML(order.mobile || "")}', '${escapeHTML(order.customer_name || "")}', '${totalAmount}')">
             💬 Feedback Link
           </button>
         </div>
@@ -976,25 +1025,46 @@ async function loadPendingOrdersInIndex() {
 }
 
 async function rejectOrderFromModal(dbId, orderId) {
-  if (!confirm(`Order ${orderId} ni Reject cheyala?`)) return;
+  if (!confirm(`Are you sure you want to reject Order #${orderId}?`)) return;
   const { error } = await db
     .from("orders")
     .update({ order_status: "Rejected" })
     .eq("id", dbId);
 
   if (error) {
-    alert("Reject failed: " + error.message);
+    alert("Failed to reject order: " + error.message);
     return;
   }
 
-  showToast(`❌ ${orderId} Rejected!`);
+  showToast(`❌ Order #${orderId} rejected.`);
   loadPendingOrdersInIndex();
 }
 
-async function updateOrderStatusFromModal(dbId, orderId, newStatus, mobile, customerName) {
+async function updateOrderStatusFromModal(dbId, orderId, newStatus, mobile, customerName, totalAmount) {
+  // Mandatory payment confirmation before marking as Delivered
+  if (newStatus === "Delivered") {
+    const paymentConfirmed = confirm(
+      `Payment Confirmation Required\n\n` +
+      `Order: #${orderId}\n` +
+      `Amount: ₹${totalAmount}\n\n` +
+      `Has the full payment of ₹${totalAmount} been collected from the customer?\n` +
+      `Click OK only if paid to mark this order as Delivered.`
+    );
+    if (!paymentConfirmed) {
+      alert("Delivery cancelled. Please collect the payment before marking the order as Delivered.");
+      return;
+    }
+  }
+
+  const updatePayload = { order_status: newStatus };
+  if (newStatus === "Delivered") {
+    updatePayload.payment_status = "Paid";
+    updatePayload.delivered_at = new Date().toISOString();
+  }
+
   const { error } = await db
     .from("orders")
-    .update({ order_status: newStatus })
+    .update(updatePayload)
     .eq("id", dbId);
 
   if (error) {
@@ -1002,32 +1072,36 @@ async function updateOrderStatusFromModal(dbId, orderId, newStatus, mobile, cust
     return;
   }
 
-  showToast(`✅ ${orderId} moved to ${newStatus}!`);
+  showToast(`✅ Order #${orderId} marked as ${newStatus}!`);
 
   if (newStatus === "Delivered") {
-    if (confirm(`Order ${orderId} Delivered ayyindhi! Customer ki WhatsApp lo Feedback link pampala?`)) {
-      sendFeedbackLink(orderId, mobile, customerName);
+    if (confirm(`Order #${orderId} is marked as Delivered and Paid. Send feedback link to the customer on WhatsApp?`)) {
+      sendFeedbackLink(orderId, mobile, customerName, totalAmount);
     }
   }
 
   loadPendingOrdersInIndex();
 }
 
-function sendFeedbackLink(orderId, mobile, customerName) {
+function sendFeedbackLink(orderId, mobile, customerName, totalAmount) {
   const feedbackUrl = `${window.location.origin}/feedback.html?orderId=${encodeURIComponent(orderId)}`;
   const cleanMobile = String(mobile || "").replace(/\D/g, "");
   const waNumber = cleanMobile.length === 10 ? "91" + cleanMobile : cleanMobile;
+
   const message =
-    `Namaskaram ${customerName || "Customer"}! 🙏\n` +
-    `Satyanshi Food nundi mee order (*${orderId}*) bagundha?\n\n` +
-    `Dayachesi kinda link click chesi mee valuable feedback ivvandi (details type cheyalsina avasaram ledhu):\n` +
+    `Hello ${customerName || "Customer"},\n\n` +
+    `Your *Satyanshi Food* order (*#${orderId}*) has been delivered.\n` +
+    (totalAmount ? `Amount Paid: *₹${totalAmount}*\n\n` : `\n`) +
+    `Please share your feedback here:\n` +
     `${feedbackUrl}\n\n` +
-    `Thank you for supporting homemade Godavari foods! ❤️`;
+    `Thank you for your order!\n` +
+    `— *Satyanshi Food*`;
+
   if (waNumber) {
     window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, "_blank");
   } else {
     navigator.clipboard?.writeText(feedbackUrl);
-    alert("Customer mobile number ledhu. Feedback link copy ayyindhi:\n" + feedbackUrl);
+    alert("Customer mobile number not found. Feedback link copied to clipboard:\n" + feedbackUrl);
   }
 }
 </script>
